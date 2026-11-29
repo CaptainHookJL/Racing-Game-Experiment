@@ -67,3 +67,16 @@ The garage tests verified an unpurchased paint preview, preview rotation, instal
 | Fast Road Brakes | 4.11 m/s | 4.54 m/s | Speed removed over 50 ticks with the same 22% brake input |
 
 Two valid Sprint finishes paid $500 once. Harbor Duel paid $750 for its first win and left the balance unchanged after a loss. The solo personal-best file remained separate from Duel rewards. Physical controller input and native Windows and Android builds remain unverified.
+
+### Vehicle roster and underglow
+
+Godot 4.7.2 on Linux passed all 131 default checks, including the 15 roster checks. An existing v1 save loaded its original cash, paint, engine upgrade and rewards into the starter Vesper, with no write during load. A real solo Sprint finish paid $500, unlocked the Lantern, and saved v2. A repeat purchase left the balance unchanged.
+
+The player Lantern loaded its own body, 1,130 kg mass and 154 Nm front-wheel-drive powertrain. Switching cars restored each car's installed parts on the live chassis, and a fresh Harbor scene restored the selected Lantern. Engine tuning, paint and cyan underglow remained isolated from civilian Lanterns. A manual shift test on the Lantern also checked the HUD.
+
+| Test | Vesper | Lantern |
+| --- | ---: | ---: |
+| Matched 2.5-second launch with each car's Stage 1 tune | 5.92 m/s | 5.33 m/s |
+| Full solo Harbor Sprint in the roster test | 46.252 s | 57.175 s |
+
+Both finish times were written to their own record keys. The second run kept the first record and did not repeat the Sprint payment. Live OpenGL Compatibility rendering verified the changed body and a visible underglow effect in the showroom. Hardware controller, full vehicle roster and native platform testing remain open.

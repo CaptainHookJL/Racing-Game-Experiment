@@ -5,6 +5,7 @@ signal recovered(position: Vector3)
 
 const DrivetrainSpec = preload("res://vehicle/drivetrain_spec.gd")
 const Powertrain = preload("res://vehicle/powertrain.gd")
+const VehicleCatalog = preload("res://garage/vehicle_catalog.gd")
 const FRONT_BRAKE_TORQUE := 1850.0
 const REAR_BRAKE_TORQUE := 1450.0
 
@@ -36,6 +37,7 @@ class Wheel:
 
 @export_range(0.4, 2.0, 0.01) var tyre_grip := 1.10
 @export var drivetrain_spec: DrivetrainSpec
+@export var vehicle_id := VehicleCatalog.STARTER_ID
 
 var throttle := 0.0
 var brake := 0.0
@@ -55,18 +57,64 @@ var _reset_requested := false
 var _factory_peak_torque: float
 var _factory_tyre_grip: float
 var _brake_multiplier := 1.0
+var _starter_drivetrain: DrivetrainSpec
 
 
 func _ready() -> void:
 	_spawn_transform = global_transform
+	if vehicle_id == VehicleCatalog.STARTER_ID:
+		_starter_drivetrain = drivetrain_spec
+		_reset_factory_tuning()
+	else:
+		_use_vehicle(VehicleCatalog.get_vehicle(vehicle_id))
+
+
+func apply_vehicle(id: String) -> bool:
+	if id == vehicle_id:
+		return true
+	var vehicle := VehicleCatalog.get_vehicle(id)
+	if vehicle.is_empty():
+		return false
+	_use_vehicle(vehicle)
+	return true
+
+
+func _use_vehicle(vehicle: Dictionary) -> void:
+	vehicle_id = vehicle["id"]
+	mass = vehicle["mass"]
+	center_of_mass = vehicle["center_of_mass"]
+	tyre_grip = vehicle["tyre_grip"]
+	var starter := vehicle_id == VehicleCatalog.STARTER_ID
+	drivetrain_spec = _starter_drivetrain if starter else vehicle["spec"]
+	_reset_factory_tuning()
+	$BodyVisual.replace_model(vehicle["model"])
+	var headlight := $LeftHeadlight as SpotLight3D
+	headlight.position = Vector3(-0.56, 0.17, -1.80) if starter else Vector3(0, 0.20, -1.80)
+	headlight.rotation_degrees = Vector3(-4.5, 2, 0) if starter else Vector3(-5, 0, 0)
+	headlight.light_energy = 2.6 if starter else 1.55
+	headlight.spot_range = 38.0 if starter else 24.0
+	$RightHeadlight.visible = starter
+
+
+func _reset_factory_tuning() -> void:
+	var automatic := powertrain.automatic if powertrain != null else true
 	var spec := drivetrain_spec.duplicate() as DrivetrainSpec if drivetrain_spec != null else null
 	powertrain = Powertrain.new(spec)
+	powertrain.automatic = automatic
 	_factory_peak_torque = powertrain.spec.peak_torque
 	_factory_tyre_grip = tyre_grip
+	_brake_multiplier = 1.0
 
 
 func apply_paint(paint: Variant) -> void:
 	$BodyVisual.apply_paint(paint)
+
+
+func apply_underglow(glow: Variant) -> void:
+	var light := $Underglow as OmniLight3D
+	light.visible = glow is Color
+	if glow is Color:
+		light.light_color = glow
 
 
 func apply_tuning(torque_multiplier: float, grip_multiplier: float, brake_multiplier: float) -> void:

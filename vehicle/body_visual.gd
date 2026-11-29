@@ -5,6 +5,7 @@ const Car = preload("res://vehicle/car.gd")
 const BRAKE_OPTIC := &"Ruby optic"
 const REVERSE_OPTIC := &"Reverse optic"
 const VESPER_PAINT := &"Vesper | ultramarine metallic"
+const LANTERN_PAINT := &"Milled ochre"
 
 @export var model: PackedScene
 
@@ -13,23 +14,33 @@ const VESPER_PAINT := &"Vesper | ultramarine metallic"
 var _optics: Dictionary[StringName, StandardMaterial3D] = {}
 var _paint: StandardMaterial3D
 var _factory_paint: Color
+var _body: Node3D
 
 
 func _ready() -> void:
-	if model == null:
-		set_process(false)
-		return
+	if model != null:
+		replace_model(model)
 
-	var body := model.instantiate()
-	add_child(body)
-	for candidate: Node in body.find_children("*", "MeshInstance3D", true, false):
+
+func replace_model(replacement: PackedScene) -> void:
+	if _body != null and replacement == model:
+		return
+	if _body != null:
+		remove_child(_body)
+		_body.queue_free()
+	_optics.clear()
+	_paint = null
+	model = replacement
+	_body = model.instantiate() as Node3D
+	add_child(_body)
+	for candidate: Node in _body.find_children("*", "MeshInstance3D", true, false):
 		var part := candidate as MeshInstance3D
 		for surface in part.get_surface_override_material_count():
 			var material := part.get_active_material(surface) as StandardMaterial3D
 			if material == null:
 				continue
 			var optic := StringName(material.resource_name)
-			if optic == VESPER_PAINT:
+			if optic == VESPER_PAINT or optic == LANTERN_PAINT:
 				if _paint == null:
 					_paint = material.duplicate()
 					_factory_paint = material.albedo_color

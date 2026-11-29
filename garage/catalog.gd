@@ -1,12 +1,13 @@
 extends RefCounted
-## Original Vesper garage parts. Performance values multiply the stock setting.
+## Garage parts. Performance values multiply the selected car's factory setting.
 
-const SLOTS: Array[String] = ["paint", "engine", "tyres", "brakes"]
+const SLOTS: Array[String] = ["paint", "engine", "tyres", "brakes", "underglow"]
 const SLOT_NAMES := {
 	"paint": "Paint",
 	"engine": "Engine",
 	"tyres": "Tyres",
 	"brakes": "Brakes",
+	"underglow": "Underglow",
 }
 
 const PARTS := {
@@ -44,6 +45,14 @@ const PARTS := {
 		"description": "Increases service brake torque by 27%. Stopping distance still depends on grip.",
 		"value": 1.27,
 	},
+	"cyan_underglow": {
+		"slot": "underglow", "name": "Quay Cyan", "price": 280,
+		"description": "Cyan neon illuminates the pavement beneath the car.", "value": Color("#47e9f5"),
+	},
+	"violet_underglow": {
+		"slot": "underglow", "name": "Static Violet", "price": 310,
+		"description": "Violet neon illuminates the pavement beneath the car.", "value": Color("#b76eff"),
+	},
 }
 
 
@@ -62,13 +71,17 @@ static func get_part(part_id: String) -> Dictionary:
 static func get_stock(slot: String) -> Dictionary:
 	if not SLOTS.has(slot):
 		return {}
+	var visual := slot == "paint" or slot == "underglow"
+	var description := "Original %s." % get_slot_name(slot).to_lower()
+	if slot == "underglow":
+		description = "Factory fit without underbody lighting."
 	return {
 		"id": "",
 		"slot": slot,
 		"name": "Stock",
 		"price": 0,
-		"description": "Original %s." % ("factory paint" if slot == "paint" else get_slot_name(slot).to_lower()),
-		"value": null if slot == "paint" else 1.0,
+		"description": description,
+		"value": null if visual else 1.0,
 	}
 
 

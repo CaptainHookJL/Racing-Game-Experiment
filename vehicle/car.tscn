@@ -67,3 +67,10 @@ spot_range = 38.0
 spot_attenuation = 1.1
 spot_angle = 24.0
 spot_angle_attenuation = 1.35
+
+[node name="Underglow" type="OmniLight3D" parent="."]
+visible = false
+position = Vector3(0, -0.25, 0)
+light_energy = 2.4
+omni_range = 2.6
+omni_attenuation = 0.65

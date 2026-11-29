@@ -45,16 +45,22 @@ func _ready() -> void:
 	_left_post.position.x = -route.gate_width * 0.5
 	_right_post.position.x = route.gate_width * 0.5
 	_records = Records.new(records_path)
-	_record_key = course_id
-	if car.drivetrain_spec == FRONT_DRIVE:
-		_record_key += "_fwd"
-	elif car.drivetrain_spec == ALL_WHEEL_DRIVE:
-		_record_key += "_awd"
-	_best_time = _records.best_time(_record_key)
+	_refresh_record_key()
 
 	car.recovered.connect(_on_car_recovered)
 	_configure_initial_driving()
 	_update_trial_display()
+
+
+func _refresh_record_key() -> void:
+	_record_key = course_id
+	if car.vehicle_id != Car.VehicleCatalog.STARTER_ID:
+		_record_key += "_" + car.vehicle_id
+	elif car.drivetrain_spec == FRONT_DRIVE:
+		_record_key += "_fwd"
+	elif car.drivetrain_spec == ALL_WHEEL_DRIVE:
+		_record_key += "_awd"
+	_best_time = _records.best_time(_record_key)
 
 
 func _configure_initial_driving() -> void:
@@ -65,6 +71,7 @@ func _configure_initial_driving() -> void:
 func start_trial() -> void:
 	if not _course_valid or _start_requested:
 		return
+	_refresh_record_key()
 	session.reset()
 	_off_course_time = 0.0
 	_record_result = Records.Result.UNCHANGED

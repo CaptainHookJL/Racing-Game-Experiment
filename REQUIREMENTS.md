@@ -19,6 +19,8 @@
 | GAR-02 | Bumpers, skirts, bonnets, spoilers, wheels, exhausts, lights, kits, paint and finishes, decals, tint, neon and ride height | IN PROGRESS |
 | GAR-03 | Engine, turbo, gearbox, differential, suspension, brakes, tyres, weight, nitrous and ECU upgrades with measured effects | IN PROGRESS |
 | GAR-04 | Paint, engine, tyre and brake purchases and equipped effects in Dockside Customs | TESTED |
+| GAR-05 | Preview, buy and equip cyan or violet underglow that illuminates the actual scene | TESTED |
+| CAR-04 | Buy and select the Lantern after a Sprint finish, maintain Vesper and Lantern loadouts, and drive both chassis | TESTED |
 | EVENT-01 | Circuit, sprint, drift, drag, tight circuit, rival, time trial and free roam | IN PROGRESS |
 | EVENT-03 | Development time trial with ordered checkpoints, countdown, timeout, course bounds, recovery invalidation and retry | TESTED |
 | EVENT-04 | Point-to-point Harbor Sprint entered from free roam, with countdown, ordered gates, course guidance, result and return to free roam | TESTED |
@@ -38,6 +40,7 @@
 | SAVE-01 | Versioned and corruption-resistant autosaves for career, money, cars, parts, unlocks, results, records, settings and mappings | IN PROGRESS |
 | SAVE-02 | Best valid time per event and drivetrain profile, with slower and invalid runs preserving the record | TESTED |
 | SAVE-03 | Versioned garage inventory, balance and first-event rewards with backup recovery and rollback | TESTED |
+| SAVE-04 | Migrate version 1 profiles and persist active vehicle and separate vehicle inventories | TESTED |
 | WIN-01 | Native Windows export, remapping, window mode, resolution, graphics and FPS settings | NOT STARTED |
 | AND-01 | Native landscape Android export, adjustable touch, tilt, external controllers, scaling and suspend/resume | NOT STARTED |
 | PERF-01 | Device-tested 60 FPS target, 30 FPS option and Android memory and thermal validation | NOT STARTED |

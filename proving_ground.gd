@@ -51,7 +51,9 @@ func _ready() -> void:
 
 
 func apply_garage_loadout() -> void:
+	car.apply_vehicle(profile.active_vehicle_id)
 	car.apply_paint(profile.get_equipped_part("paint")["value"])
+	car.apply_underglow(profile.get_equipped_part("underglow")["value"])
 	car.apply_tuning(
 		profile.get_equipped_part("engine")["value"],
 		profile.get_equipped_part("tyres")["value"],

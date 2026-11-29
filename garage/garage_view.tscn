@@ -1,7 +1,9 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://garage/garage_view.gd" id="1"]
 [ext_resource type="PackedScene" path="res://vehicle/car.tscn" id="2"]
+
+[sub_resource type="ButtonGroup" id="sections"]
 
 [sub_resource type="StyleBoxFlat" id="button"]
 content_margin_left = 14.0
@@ -204,10 +206,30 @@ layout_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 13
 
-[node name="Title" type="Label" parent="Screen/Margins/Layout/Columns/Parts/PartsLayout"]
+[node name="SectionTabs" type="HBoxContainer" parent="Screen/Margins/Layout/Columns/Parts/PartsLayout"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_constants/separation = 6
+
+[node name="PartsTab" type="Button" parent="Screen/Margins/Layout/Columns/Parts/PartsLayout/SectionTabs"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_right = NodePath("../VehiclesTab")
+focus_neighbor_bottom = NodePath("../../Catalog")
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("sections")
 text = "Parts"
+
+[node name="VehiclesTab" type="Button" parent="Screen/Margins/Layout/Columns/Parts/PartsLayout/SectionTabs"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_left = NodePath("../PartsTab")
+focus_neighbor_bottom = NodePath("../../Catalog")
+toggle_mode = true
+button_group = SubResource("sections")
+text = "Vehicles"
 
 [node name="Catalog" type="ItemList" parent="Screen/Margins/Layout/Columns/Parts/PartsLayout"]
 unique_name_in_owner = true
@@ -290,6 +312,7 @@ layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="VehicleName" type="Label" parent="Screen/Margins/Layout/Columns/WorkArea/PreviewActions"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 19

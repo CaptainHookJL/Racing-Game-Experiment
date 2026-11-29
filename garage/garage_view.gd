@@ -1,21 +1,26 @@
 extends CanvasLayer
-## Modal garage and isolated Vesper inspection scene.
+## Modal garage and isolated vehicle inspection scene.
 
 signal close_requested
 
 const Car = preload("res://vehicle/car.gd")
 const Catalog = preload("res://garage/catalog.gd")
 const Profile = preload("res://garage/profile.gd")
+const VehicleCatalog = preload("res://garage/vehicle_catalog.gd")
 
 const STAGE_HEIGHT := 0.18
 const TURN_RATE := 0.18
 const TURN_STEP := PI / 6.0
 const DRAG_SENSITIVITY := 0.011
-const FACTORY_SWATCH := Color("#286fa4")
+
+enum Section { PARTS, VEHICLES }
 
 @onready var _catalog: ItemList = %Catalog
+@onready var _parts_tab: Button = %PartsTab
+@onready var _vehicles_tab: Button = %VehiclesTab
 @onready var _cash: Label = %Cash
 @onready var _name: Label = %SelectionName
+@onready var _vehicle_name: Label = %VehicleName
 @onready var _cost: Label = %SelectionCost
 @onready var _description: Label = %SelectionDescription
 @onready var _status: Label = %Status
@@ -29,7 +34,8 @@ const FACTORY_SWATCH := Color("#286fa4")
 @onready var _preview_car: Car = %PreviewCar
 
 var _profile: Profile
-var _parts: Array[Dictionary] = []
+var _items: Array[Dictionary] = []
+var _section := Section.PARTS
 var _selected := 0
 var _dragging := false
 var _rotation_hold := 0.0
@@ -38,8 +44,10 @@ var _notice := ""
 
 
 func _ready() -> void:
-	_catalog.item_selected.connect(_select_part)
+	_catalog.item_selected.connect(_select_entry)
 	_catalog.item_activated.connect(_focus_transaction)
+	_parts_tab.pressed.connect(_show_section.bind(Section.PARTS))
+	_vehicles_tab.pressed.connect(_show_section.bind(Section.VEHICLES))
 	_buy_button.pressed.connect(_buy_selected)
 	_install_button.pressed.connect(_install_selected)
 	_remove_button.pressed.connect(_remove_current)
@@ -63,8 +71,7 @@ func open(profile: Profile, load_error: Error = OK) -> void:
 		_notice = "Recovered previous save."
 	_rotation_hold = 0.0
 	_turntable.rotation.y = deg_to_rad(-12.0)
-	_populate_catalog()
-	_select_item("paint", _profile.get_equipped_id("paint"))
+	_show_section(Section.PARTS)
 
 	show()
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -91,6 +98,10 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_right"):
 		get_viewport().set_input_as_handled()
 		_focus_transaction(_selected)
+	elif _selected == 0 and event.is_action_pressed("ui_up"):
+		get_viewport().set_input_as_handled()
+		var tab := _parts_tab if _section == Section.PARTS else _vehicles_tab
+		tab.grab_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -105,25 +116,52 @@ func _keyboard_toggle(event: InputEvent) -> bool:
 	return event is InputEventKey and event.is_action_pressed("garage_toggle")
 
 
+func _show_section(section: Section) -> void:
+	_section = section
+	var show_parts := section == Section.PARTS
+	_parts_tab.set_pressed_no_signal(show_parts)
+	_vehicles_tab.set_pressed_no_signal(not show_parts)
+	_description.custom_minimum_size.y = 24.0 if show_parts else 75.0
+	_install_button.text = "Install" if show_parts else "Select vehicle"
+	_remove_button.visible = show_parts
+	_populate_catalog()
+	if show_parts:
+		_select_item(_profile.get_equipped_id("paint"), "paint")
+	else:
+		_select_item(_profile.active_vehicle_id)
+	if visible:
+		_catalog.grab_focus()
+
+
 func _populate_catalog() -> void:
 	_catalog.clear()
-	_parts.clear()
-	for slot: String in Catalog.SLOTS:
-		for part in Catalog.get_choices(slot):
-			_parts.append(part)
-			var index := _catalog.add_item("")
-			if slot == "paint":
-				var swatch: Color = part.value if part.value is Color else FACTORY_SWATCH
-				var image := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
-				image.fill(swatch)
-				_catalog.set_item_icon(index, ImageTexture.create_from_image(image))
+	_items.clear()
+	if _section == Section.PARTS:
+		for slot: String in Catalog.SLOTS:
+			_items.append_array(Catalog.get_choices(slot))
+	else:
+		_items = VehicleCatalog.get_choices()
+	for item in _items:
+		var index := _catalog.add_item("")
+		var swatch: Variant = item.get("value")
+		if swatch is Color:
+			var image := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+			image.fill(swatch)
+			_catalog.set_item_icon(index, ImageTexture.create_from_image(image))
 	_refresh_catalog()
 
 
 func _refresh_catalog() -> void:
 	_cash.text = "$%d" % _profile.cash
-	for index in _parts.size():
-		var part := _parts[index]
+	if _section == Section.PARTS:
+		_refresh_part_rows()
+	else:
+		_refresh_vehicle_rows()
+
+
+func _refresh_part_rows() -> void:
+	for index in _items.size():
+		var part := _items[index]
 		var id: String = part.id
 		var slot: String = part.slot
 		var equipped := _profile.get_equipped_id(slot) == id
@@ -138,24 +176,49 @@ func _refresh_catalog() -> void:
 		_catalog.set_item_custom_fg_color(index, color)
 
 
-func _select_part(index: int) -> void:
+func _refresh_vehicle_rows() -> void:
+	for index in _items.size():
+		var item := _items[index]
+		var id: String = item.id
+		var suffix := "$%d" % item.price
+		var color := Color("#d5e4f2")
+		if id == _profile.active_vehicle_id:
+			suffix = "Active"
+			color = Color("#77e5cc")
+		elif _profile.owns_vehicle(id):
+			suffix = "Owned"
+		elif not _profile.is_vehicle_unlocked(id):
+			suffix = "Locked"
+			color = Color("#9daebc")
+		_catalog.set_item_text(index, "%s  ·  %s" % [item.name, suffix])
+		_catalog.set_item_custom_fg_color(index, color)
+
+
+func _select_entry(index: int) -> void:
 	_selected = index
 	_status.text = _notice
 	_update_selection()
 
 
-func _select_item(slot: String, part_id: String) -> void:
-	for index in _parts.size():
-		var part := _parts[index]
-		if part.slot == slot and part.id == part_id:
+func _select_item(id: String, slot: String = "") -> void:
+	for index in _items.size():
+		var item := _items[index]
+		if item.id == id and (slot.is_empty() or item.slot == slot):
 			_catalog.select(index)
 			_catalog.ensure_current_is_visible()
-			_select_part(index)
+			_select_entry(index)
 			return
 
 
 func _update_selection() -> void:
-	var part := _parts[_selected]
+	var item := _items[_selected]
+	if _section == Section.PARTS:
+		_update_part_selection(item)
+	else:
+		_update_vehicle_selection(item)
+
+
+func _update_part_selection(part: Dictionary) -> void:
 	var id: String = part.id
 	var slot: String = part.slot
 	var stock := id.is_empty()
@@ -172,32 +235,76 @@ func _update_selection() -> void:
 	_buy_button.disabled = not _transactions_enabled or stock or owned or _profile.cash < int(part.price)
 	_install_button.disabled = not _transactions_enabled or not owned or installed == id
 	_remove_button.disabled = not _transactions_enabled or installed.is_empty()
-	var paint: Variant = part.value if slot == "paint" else _profile.get_equipped_part("paint").get("value")
+	var paint: Variant = _preview_part_value(part, "paint")
+	var underglow: Variant = _preview_part_value(part, "underglow")
+	_show_vehicle(_profile.active_vehicle_id, paint, underglow)
+
+
+func _preview_part_value(part: Dictionary, slot: String) -> Variant:
+	return part.value if part.slot == slot else _profile.get_equipped_part(slot).get("value")
+
+
+func _update_vehicle_selection(item: Dictionary) -> void:
+	var id: String = item.id
+	var owned := _profile.owns_vehicle(id)
+	var unlocked := _profile.is_vehicle_unlocked(id)
+	_name.text = item.name
+	_cost.text = "Starter vehicle" if item.price == 0 else "$%d" % item.price
+	if id == _profile.active_vehicle_id:
+		_cost.text += "  ·  Active"
+	elif owned:
+		_cost.text += "  ·  Owned"
+	elif not unlocked:
+		_cost.text += "  ·  Locked"
+	_description.text = "%s\n%s  ·  %d kg" % [item.description, item.drivetrain, int(item.mass)]
+	if not owned and not item.unlock_event.is_empty():
+		_description.text += "\n" + item.unlock_description
+
+	_buy_button.disabled = not _transactions_enabled or owned or not unlocked or _profile.cash < int(item.price)
+	_install_button.disabled = not _transactions_enabled or not owned or id == _profile.active_vehicle_id
+	_remove_button.disabled = true
+	var paint: Variant = _profile.get_vehicle_equipped_part(id, "paint").get("value")
+	var underglow: Variant = _profile.get_vehicle_equipped_part(id, "underglow").get("value")
+	_show_vehicle(id, paint, underglow)
+
+
+func _show_vehicle(id: String, paint: Variant, underglow: Variant) -> void:
+	if _preview_car.vehicle_id != id and _preview_car.apply_vehicle(id):
+		_pose_preview_car()
+	_vehicle_name.text = VehicleCatalog.get_vehicle(id).name
 	_preview_car.apply_paint(paint)
+	_preview_car.apply_underglow(underglow)
 
 
 func _buy_selected() -> void:
 	if _buy_button.disabled:
 		return
-	var part := _parts[_selected]
-	_finish_transaction(_profile.buy_part(part.id))
+	var item := _items[_selected]
+	var result := _profile.buy_part(item.id) if _section == Section.PARTS else _profile.buy_vehicle(item.id)
+	_finish_transaction(result)
 
 
 func _install_selected() -> void:
 	if _install_button.disabled:
 		return
-	var part := _parts[_selected]
-	_finish_transaction(_profile.equip_part(part.slot, part.id))
+	var item := _items[_selected]
+	if _section == Section.PARTS:
+		_finish_transaction(_profile.equip_part(item.slot, item.id))
+		return
+	var result := _profile.select_vehicle(item.id)
+	if result == Profile.Result.OK:
+		_show_section(Section.PARTS)
+	_finish_transaction(result)
 
 
 func _remove_current() -> void:
 	if _remove_button.disabled:
 		return
 	var had_focus := _remove_button.has_focus()
-	var part := _parts[_selected]
+	var part := _items[_selected]
 	var result := _profile.remove_part(part.slot)
-	if result == Profile.Result.OK and part.slot == "paint":
-		_select_item(part.slot, "")
+	if result == Profile.Result.OK and part.slot in ["paint", "underglow"]:
+		_select_item("", part.slot)
 		if had_focus:
 			_catalog.grab_focus()
 	_finish_transaction(result)
