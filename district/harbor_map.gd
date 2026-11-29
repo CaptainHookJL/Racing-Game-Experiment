@@ -8,19 +8,22 @@ const MARGIN := 12.0
 const ROAD_COLOR := Color("#8296af")
 const PLAYER_COLOR := Color("#f4f8ff")
 const EVENT_COLOR := Color("#64f1d9")
+const GARAGE_COLOR := Color("#ffb060")
 
 var _player := Vector2.ZERO
 var _forward := Vector2.UP
 var _event := Vector2.ZERO
+var _garage := Vector2.ZERO
 
 
 func _get_minimum_size() -> Vector2:
 	return Vector2(104.0, 104.0)
 
 
-func update_markers(player: Transform3D, event_position: Vector3) -> void:
+func update_markers(player: Transform3D, event_position: Vector3, garage_position: Vector3) -> void:
 	_player = Vector2(player.origin.x, player.origin.z)
 	_event = Vector2(event_position.x, event_position.z)
+	_garage = Vector2(garage_position.x, garage_position.z)
 	var forward := Vector2(-player.basis.z.x, -player.basis.z.z)
 	if forward.length_squared() > 0.04:
 		_forward = forward.normalized()
@@ -36,6 +39,13 @@ func _draw() -> void:
 
 	draw_string(get_theme_default_font(), Vector2(1, 11), "N", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 11, ROAD_COLOR)
 	draw_circle(center + _event * scale, 4.5, EVENT_COLOR, true, -1.0, true)
+	var garage_marker := center + _garage * scale
+	draw_colored_polygon(PackedVector2Array([
+		garage_marker + Vector2.UP * 4.5,
+		garage_marker + Vector2.RIGHT * 4.5,
+		garage_marker + Vector2.DOWN * 4.5,
+		garage_marker + Vector2.LEFT * 4.5,
+	]), GARAGE_COLOR)
 	var point := center + _player.clamp(-Vector2.ONE * EDGE, Vector2.ONE * EDGE) * scale
 	var side := _forward.orthogonal() * 4.0
 	draw_colored_polygon(PackedVector2Array([

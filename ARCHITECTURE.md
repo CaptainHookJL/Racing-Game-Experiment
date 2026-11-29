@@ -12,6 +12,10 @@ The shared driving view supplies the car, camera and telemetry. The trial view a
 
 Harbor traffic follows authored right-hand lane loops using the same rigid-body chassis, throttle, brakes and steering as the player. Drivers use a look-ahead target for turns, decelerate to the stop line for inactive signals, and adjust speed using obstacle distance and velocity. The rival driver follows the open sprint route while controlling its own speed and following distance. Signal scenes own the phase clock and share the same phase data between traffic decisions and rendered lamps.
 
+Dockside Customs is a modal scene with an isolated Vesper preview. Entering pauses the district and its traffic. The catalog defines prices and effects by slot. The profile separates owned parts, equipped parts and first-event rewards. Successful transactions persist before signaling a change. Writes retain the previous validated snapshot, and the loader can recover that snapshot if the primary file is damaged.
+
+Driving scenes apply the saved paint and tuning to the player car. Each car owns a drivetrain resource instance and factory tuning values, so changes do not compound or reach the civilian or rival cars. Paint uses a chassis-local material override. Service brake torque and tyre grip feed the existing wheel force calculation.
+
 Future race rules can share ordered route data with traffic and GPS. Keep road topology, streaming, save serialization and device input separate from event and chassis logic. Progression should commit results and rewards through the economy layer.
 
 Use Blender-authored glTF assets, budget material variations and mesh LODs per district, and profile representative scenes before increasing density. Keep device-specific input, rendering presets, and lifecycle behavior outside event and vehicle logic. Windows and Android exports require matching Godot templates. Android also requires a supported SDK and physical device or emulator validation.

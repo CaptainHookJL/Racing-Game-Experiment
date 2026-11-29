@@ -5,6 +5,8 @@ signal recovered(position: Vector3)
 
 const DrivetrainSpec = preload("res://vehicle/drivetrain_spec.gd")
 const Powertrain = preload("res://vehicle/powertrain.gd")
+const FRONT_BRAKE_TORQUE := 1850.0
+const REAR_BRAKE_TORQUE := 1450.0
 
 const WHEEL_OFFSETS = [
 	Vector3(-0.77, 0, -1.24), Vector3(0.77, 0, -1.24),
@@ -50,11 +52,27 @@ var powertrain: Powertrain
 var _wheels: Array[Wheel] = [Wheel.new(), Wheel.new(), Wheel.new(), Wheel.new()]
 var _spawn_transform: Transform3D
 var _reset_requested := false
+var _factory_peak_torque: float
+var _factory_tyre_grip: float
+var _brake_multiplier := 1.0
 
 
 func _ready() -> void:
 	_spawn_transform = global_transform
-	powertrain = Powertrain.new(drivetrain_spec)
+	var spec := drivetrain_spec.duplicate() as DrivetrainSpec if drivetrain_spec != null else null
+	powertrain = Powertrain.new(spec)
+	_factory_peak_torque = powertrain.spec.peak_torque
+	_factory_tyre_grip = tyre_grip
+
+
+func apply_paint(paint: Variant) -> void:
+	$BodyVisual.apply_paint(paint)
+
+
+func apply_tuning(torque_multiplier: float, grip_multiplier: float, brake_multiplier: float) -> void:
+	powertrain.spec.peak_torque = _factory_peak_torque * torque_multiplier
+	tyre_grip = _factory_tyre_grip * grip_multiplier
+	_brake_multiplier = brake_multiplier
 
 
 func reset_to_spawn() -> void:
@@ -138,11 +156,13 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	var engine_brake_per_wheel := 0.5 * powertrain.engine_brake_torque
 	_apply_axle(
 		state, 0, axle_torque * front_fraction,
-		service_brake * 1850.0 + engine_brake_per_wheel * front_fraction, 0.0
+		service_brake * FRONT_BRAKE_TORQUE * _brake_multiplier
+			+ engine_brake_per_wheel * front_fraction, 0.0
 	)
 	_apply_axle(
 		state, 2, axle_torque * (1.0 - front_fraction),
-		service_brake * 1450.0 + engine_brake_per_wheel * (1.0 - front_fraction),
+		service_brake * REAR_BRAKE_TORQUE * _brake_multiplier
+			+ engine_brake_per_wheel * (1.0 - front_fraction),
 		clampf(handbrake, 0.0, 1.0)
 	)
 	for wheel in _wheels:

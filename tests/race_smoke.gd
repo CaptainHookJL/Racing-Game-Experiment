@@ -214,6 +214,7 @@ func _test_time_trial_scene() -> void:
 	var trial = TimeTrial.instantiate()
 	var records_path := "user://race_smoke_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
 	trial.records_path = records_path
+	trial.profile_path = ""
 	root.add_child(trial)
 	var car = trial.car
 	car.player_controlled = false

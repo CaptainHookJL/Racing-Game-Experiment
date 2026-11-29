@@ -9,6 +9,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var scene := Ground.instantiate()
+	scene.profile_path = ""
 	root.add_child(scene)
 	var car = scene.get_node("Car")
 	car.player_controlled = false

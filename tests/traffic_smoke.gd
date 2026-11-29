@@ -211,6 +211,7 @@ func _test_sprint_access(district, cars: Array[RigidBody3D]) -> void:
 
 func _create_district():
 	var district = Harbor.instantiate()
+	district.profile_path = ""
 	root.add_child(district)
 	district.car.player_controlled = false
 	return district

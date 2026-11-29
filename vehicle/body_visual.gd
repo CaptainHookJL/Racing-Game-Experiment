@@ -4,12 +4,15 @@ extends Node3D
 const Car = preload("res://vehicle/car.gd")
 const BRAKE_OPTIC := &"Ruby optic"
 const REVERSE_OPTIC := &"Reverse optic"
+const VESPER_PAINT := &"Vesper | ultramarine metallic"
 
 @export var model: PackedScene
 
 @onready var _car := get_parent() as Car
 
 var _optics: Dictionary[StringName, StandardMaterial3D] = {}
+var _paint: StandardMaterial3D
+var _factory_paint: Color
 
 
 func _ready() -> void:
@@ -26,11 +29,22 @@ func _ready() -> void:
 			if material == null:
 				continue
 			var optic := StringName(material.resource_name)
+			if optic == VESPER_PAINT:
+				if _paint == null:
+					_paint = material.duplicate()
+					_factory_paint = material.albedo_color
+				part.set_surface_override_material(surface, _paint)
+				continue
 			if optic != BRAKE_OPTIC and optic != REVERSE_OPTIC:
 				continue
 			if not _optics.has(optic):
 				_optics[optic] = material.duplicate()
 			part.set_surface_override_material(surface, _optics[optic])
+
+
+func apply_paint(paint: Variant) -> void:
+	if _paint != null:
+		_paint.albedo_color = paint if paint is Color else _factory_paint
 
 
 func _process(_delta: float) -> void:

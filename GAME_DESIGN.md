@@ -12,6 +12,8 @@ Plan at least 40 authored events over 25 km of roads. Circuit and tight circuit 
 
 Use distinct FWD compacts, RWD coupes and muscle cars, AWD tuners, and sports saloons in a fleet of at least 15 original models. Prioritize predictable grip limits, speed-sensitive steering, impact response, and measurable differences between vehicles. Garage purchases affect mechanical parameters or visible car parts. Preview each part, show its cost and effects, then persist purchases and installations.
 
+Dockside Customs is the first garage. The opening balance of $1,800 lets the player choose an engine tune, tyres, brakes or paint. The solo Harbor Sprint grants $500 for its first valid finish and Harbor Duel grants $750 for its first win. Purchased parts can be removed and reinstalled. Future events and shops extend that economy.
+
 ## Presentation and release
 
 Use neon against readable asphalt, landmarks, and road markings. Give cars distinct audio profiles that follow engine load and RPM. Support keyboard, mouse, controller, and landscape touch with scalable UI. Target eight hours of meaningful career play and validate both release builds on their target platforms.

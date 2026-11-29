@@ -1,6 +1,7 @@
 extends Node3D
 
 const Car = preload("res://vehicle/car.gd")
+const GarageProfile = preload("res://garage/profile.gd")
 const FRONT_DRIVE = preload("res://vehicle/presets/front_drive.tres")
 const ALL_WHEEL_DRIVE = preload("res://vehicle/presets/all_wheel_drive.tres")
 const KEYBOARD_CONTROLS := (
@@ -11,6 +12,11 @@ const GAMEPAD_CONTROLS := (
 	"RT Throttle   LT Brake / auto reverse   Left stick Steer   A Handbrake   B Nitrous\n"
 	+ "LB / RB Manual shifts   View Transmission mode   Start Reset"
 )
+
+@export var profile_path := GarageProfile.DEFAULT_PATH
+
+var profile: GarageProfile
+var profile_load_error: Error = OK
 
 @onready var car: Car = $Car
 @onready var camera: Camera3D = $Camera3D
@@ -34,9 +40,23 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	profile = GarageProfile.new(profile_path)
+	if not profile_path.is_empty():
+		profile_load_error = profile.load_profile()
+	profile.changed.connect(apply_garage_loadout)
+	apply_garage_loadout()
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	car.recovered.connect(_on_vehicle_recovered)
 	_update_control_hints()
+
+
+func apply_garage_loadout() -> void:
+	car.apply_paint(profile.get_equipped_part("paint")["value"])
+	car.apply_tuning(
+		profile.get_equipped_part("engine")["value"],
+		profile.get_equipped_part("tyres")["value"],
+		profile.get_equipped_part("brakes")["value"]
+	)
 
 
 func _unhandled_input(event: InputEvent) -> void:

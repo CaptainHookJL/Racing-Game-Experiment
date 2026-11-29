@@ -1,0 +1,358 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://garage/garage_view.gd" id="1"]
+[ext_resource type="PackedScene" path="res://vehicle/car.tscn" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="button"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.089, 0.155, 0.208, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="hover"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.125, 0.246, 0.288, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="disabled"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.065, 0.095, 0.133, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.42, 0.91, 0.82, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+content_margin_left = 16.0
+content_margin_top = 13.0
+content_margin_right = 16.0
+content_margin_bottom = 13.0
+bg_color = Color(0.043, 0.079, 0.124, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="item_panel"]
+content_margin_left = 9.0
+content_margin_top = 7.0
+content_margin_right = 9.0
+content_margin_bottom = 7.0
+bg_color = Color(0.026, 0.054, 0.088, 1)
+
+[sub_resource type="StyleBoxFlat" id="item_selected"]
+bg_color = Color(0.13, 0.29, 0.33, 1)
+
+[sub_resource type="Theme" id="garage_theme"]
+default_font_size = 16
+Button/colors/font_color = Color(0.87, 0.95, 0.99, 1)
+Button/colors/font_disabled_color = Color(0.43, 0.52, 0.61, 1)
+Button/styles/disabled = SubResource("disabled")
+Button/styles/focus = SubResource("focus")
+Button/styles/hover = SubResource("hover")
+Button/styles/normal = SubResource("button")
+Button/styles/pressed = SubResource("hover")
+ItemList/colors/font_selected_color = Color(0.99, 1, 1, 1)
+ItemList/constants/v_separation = 9
+ItemList/constants/icon_margin = 10
+ItemList/styles/panel = SubResource("item_panel")
+ItemList/styles/focus = SubResource("focus")
+ItemList/styles/selected = SubResource("item_selected")
+ItemList/styles/selected_focus = SubResource("item_selected")
+Label/colors/font_color = Color(0.85, 0.92, 0.98, 1)
+PanelContainer/styles/panel = SubResource("panel")
+
+[sub_resource type="Environment" id="showroom_environment"]
+background_mode = 1
+background_color = Color(0.04, 0.065, 0.108, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.68, 0.78, 0.91, 1)
+ambient_light_energy = 0.75
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="floor_material"]
+albedo_color = Color(0.024, 0.033, 0.049, 1)
+roughness = 0.78
+
+[sub_resource type="PlaneMesh" id="floor"]
+material = SubResource("floor_material")
+size = Vector2(160, 160)
+
+[sub_resource type="StandardMaterial3D" id="platform_material"]
+albedo_color = Color(0.086, 0.113, 0.145, 1)
+metallic = 0.31
+roughness = 0.57
+
+[sub_resource type="CylinderMesh" id="platform"]
+material = SubResource("platform_material")
+top_radius = 2.48
+bottom_radius = 2.56
+height = 0.18
+radial_segments = 64
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="rim_material"]
+shading_mode = 0
+albedo_color = Color(0.16, 0.55, 0.55, 1)
+
+[sub_resource type="TorusMesh" id="rim"]
+material = SubResource("rim_material")
+inner_radius = 2.4
+outer_radius = 2.435
+rings = 76
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="shadow_material"]
+shading_mode = 0
+transparency = 1
+albedo_color = Color(0.02, 0.04, 0.06, 0.54)
+
+[sub_resource type="PlaneMesh" id="shadow"]
+material = SubResource("shadow_material")
+size = Vector2(1.55, 3.28)
+
+[node name="GarageView" type="CanvasLayer"]
+process_mode = 3
+layer = 12
+visible = false
+script = ExtResource("1")
+
+[node name="Screen" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.024, 0.048, 0.081, 1)
+theme = SubResource("garage_theme")
+
+[node name="Margins" type="MarginContainer" parent="Screen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 25
+
+[node name="Layout" type="VBoxContainer" parent="Screen/Margins"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="Screen/Margins/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 17
+
+[node name="Title" type="Label" parent="Screen/Margins/Layout/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 34
+text = "Garage"
+
+[node name="Cash" type="Label" parent="Screen/Margins/Layout/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.44, 0.92, 0.79, 1)
+theme_override_font_sizes/font_size = 25
+
+[node name="CloseButton" type="Button" parent="Screen/Margins/Layout/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(92, 40)
+layout_mode = 2
+size_flags_vertical = 4
+text = "Close"
+
+[node name="Columns" type="HBoxContainer" parent="Screen/Margins/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="Parts" type="PanelContainer" parent="Screen/Margins/Layout/Columns"]
+custom_minimum_size = Vector2(375, 0)
+layout_mode = 2
+
+[node name="PartsLayout" type="VBoxContainer" parent="Screen/Margins/Layout/Columns/Parts"]
+layout_mode = 2
+theme_override_constants/separation = 13
+
+[node name="Title" type="Label" parent="Screen/Margins/Layout/Columns/Parts/PartsLayout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Parts"
+
+[node name="Catalog" type="ItemList" parent="Screen/Margins/Layout/Columns/Parts/PartsLayout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+fixed_icon_size = Vector2i(16, 16)
+
+[node name="WorkArea" type="VBoxContainer" parent="Screen/Margins/Layout/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 11
+
+[node name="Preview" type="SubViewportContainer" parent="Screen/Margins/Layout/Columns/WorkArea"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 214)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_default_cursor_shape = 13
+stretch = true
+
+[node name="PreviewWorld" type="SubViewport" parent="Screen/Margins/Layout/Columns/WorkArea/Preview"]
+unique_name_in_owner = true
+own_world_3d = true
+handle_input_locally = false
+gui_disable_input = true
+size = Vector2i(680, 390)
+render_target_update_mode = 0
+
+[node name="StageEnvironment" type="WorldEnvironment" parent="Screen/Margins/Layout/Columns/WorkArea/Preview/PreviewWorld"]
+environment = SubResource("showroom_environment")
+
+[node name="PreviewCamera" type="Camera3D" parent="Screen/Margins/Layout/Columns/WorkArea/Preview/PreviewWorld"]
+unique_name_in_owner = true
+position = Vector3(4.32, 2.75, -4.95)
+current = true
+fov = 37.0
+
+[node name="KeyLight" type="DirectionalLight3D" parent="Screen/Margins/Layout/Columns/WorkArea/Preview/PreviewWorld"]
+rotation_degrees = Vector3(-52, -44, 0)
+light_color = Color(0.85, 0.93, 1, 1)
+light_energy = 2.05
+shadow_enabled = true
+directional_shadow_max_distance = 22.0
+
+[node name="RimLight" type="DirectionalLight3D" parent="Screen/Margins/Layout/Columns/WorkArea/Preview/PreviewWorld"]
+rotation_degrees = Vector3(-24, 134, 0)
+light_color = Color(1, 0.82, 0.68, 1)
+light_energy = 1.55
+
+[node name="Floor" type="MeshInstance3D" parent="Screen/Margins/Layout/Columns/WorkArea/Preview/PreviewWorld"]
+mesh = SubResource("floor")
+
+[node name="Platform" type="MeshInstance3D" parent="Screen/Margins/Layout/Columns/WorkArea/Preview/PreviewWorld"]
+position = Vector3(0, 0.09, 0)
+mesh = SubResource("platform")
+
+[node name="Rim" type="MeshInstance3D" parent="Screen/Margins/Layout/Columns/WorkArea/Preview/PreviewWorld"]
+position = Vector3(0, 0.183, 0)
+cast_shadow = 0
+mesh = SubResource("rim")
+
+[node name="Turntable" type="Node3D" parent="Screen/Margins/Layout/Columns/WorkArea/Preview/PreviewWorld"]
+unique_name_in_owner = true
+
+[node name="GroundingShadow" type="MeshInstance3D" parent="Screen/Margins/Layout/Columns/WorkArea/Preview/PreviewWorld/Turntable"]
+position = Vector3(0, 0.184, 0)
+cast_shadow = 0
+mesh = SubResource("shadow")
+
+[node name="PreviewCar" parent="Screen/Margins/Layout/Columns/WorkArea/Preview/PreviewWorld/Turntable" instance=ExtResource("2")]
+unique_name_in_owner = true
+process_mode = 4
+collision_layer = 0
+collision_mask = 0
+freeze = true
+
+[node name="PreviewActions" type="HBoxContainer" parent="Screen/Margins/Layout/Columns/WorkArea"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="VehicleName" type="Label" parent="Screen/Margins/Layout/Columns/WorkArea/PreviewActions"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Vesper Coupe"
+
+[node name="RotateLeft" type="Button" parent="Screen/Margins/Layout/Columns/WorkArea/PreviewActions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Rotate left"
+
+[node name="RotateRight" type="Button" parent="Screen/Margins/Layout/Columns/WorkArea/PreviewActions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Rotate right"
+
+[node name="Details" type="PanelContainer" parent="Screen/Margins/Layout/Columns/WorkArea"]
+layout_mode = 2
+
+[node name="Rows" type="VBoxContainer" parent="Screen/Margins/Layout/Columns/WorkArea/Details"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PartHeadline" type="HBoxContainer" parent="Screen/Margins/Layout/Columns/WorkArea/Details/Rows"]
+layout_mode = 2
+
+[node name="SelectionName" type="Label" parent="Screen/Margins/Layout/Columns/WorkArea/Details/Rows/PartHeadline"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+
+[node name="SelectionCost" type="Label" parent="Screen/Margins/Layout/Columns/WorkArea/Details/Rows/PartHeadline"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.44, 0.92, 0.79, 1)
+
+[node name="SelectionDescription" type="Label" parent="Screen/Margins/Layout/Columns/WorkArea/Details/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Controls" type="HBoxContainer" parent="Screen/Margins/Layout/Columns/WorkArea/Details/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BuyButton" type="Button" parent="Screen/Margins/Layout/Columns/WorkArea/Details/Rows/Controls"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Buy"
+
+[node name="InstallButton" type="Button" parent="Screen/Margins/Layout/Columns/WorkArea/Details/Rows/Controls"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Install"
+
+[node name="RemoveButton" type="Button" parent="Screen/Margins/Layout/Columns/WorkArea/Details/Rows/Controls"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Remove installed"
+
+[node name="Status" type="Label" parent="Screen/Margins/Layout/Columns/WorkArea/Details/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.79, 0.9, 1)

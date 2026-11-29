@@ -69,6 +69,8 @@ func _build_freight_terminal() -> void:
 		-PI * 0.5, BRICK, "SOUTH QUAY FREIGHT", AMBER, true)
 	_warehouse(Vector3(-96.0, 0.0, 148.0), Vector3(34.0, 6.4, 27.0),
 		PI, BLUE, "SERVICE • 04", CYAN, false)
+	_warehouse(Vector3(-145.0, 0.0, 159.5), Vector3(12.0, 4.6, 13.5),
+		-PI * 0.5, BLUE, "DOCKSIDE CUSTOMS", AMBER, false)
 	for row in range(3):
 		for column in range(4):
 			var base := Vector3(-119.0 + column * 8.4, 0.0, 85.0 + row * 13.4)
@@ -77,7 +79,7 @@ func _build_freight_terminal() -> void:
 			if (row + column) % 3 != 1:
 				_container(Transform3D(Basis.IDENTITY, base + Vector3(0.15, 2.63, 0.0)), BLUE if color == RUST else RUST)
 	_fence(Vector3(-167.0, 0.0, 74.0), Vector3(-167.0, 0.0, 113.0))
-	_fence(Vector3(-167.0, 0.0, 152.0), Vector3(-167.0, 0.0, 166.0))
+	_fence(Vector3(-167.0, 0.0, 152.0), Vector3(-167.0, 0.0, 156.0))
 	_fence(Vector3(-166.0, 0.0, 166.0), Vector3(-116.0, 0.0, 166.0))
 	_gate_post(Vector3(-164.0, 0.0, 117.0))
 	_gate_post(Vector3(-164.0, 0.0, 149.0))

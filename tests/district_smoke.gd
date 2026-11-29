@@ -18,10 +18,11 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var district = Harbor.instantiate()
-	var records_path := "user://district_smoke_%d_%d.cfg" % [
-		OS.get_process_id(), Time.get_ticks_usec(),
-	]
+	var run_id := "%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var records_path := "user://district_smoke_%s.cfg" % run_id
+	var profile_path := "user://district_smoke_%s.json" % run_id
 	district.records_path = records_path
+	district.profile_path = profile_path
 	root.add_child(district)
 	current_scene = district
 	var car = district.car
@@ -111,8 +112,9 @@ func _run() -> void:
 		await _test_finish_and_return(district, records_path)
 	district.queue_free()
 	await process_frame
-	if FileAccess.file_exists(records_path):
-		DirAccess.remove_absolute(records_path)
+	for path in [records_path, profile_path]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
 	print("District checks: %d passed, %d failed." % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 

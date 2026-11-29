@@ -15,9 +15,10 @@
 | CAR-01 | 15 distinct original tuner vehicles with unique geometry and mechanical specs | IN PROGRESS |
 | CAR-03 | Vesper and Lantern body meshes with per-vehicle brake and reverse optics | TESTED |
 | CAR-02 | Wheel and steering animation, lights, exhaust and vehicle-specific audio | IN PROGRESS |
-| GAR-01 | Garage camera, live preview, prices, installation, removal and persistence | NOT STARTED |
-| GAR-02 | Bumpers, skirts, bonnets, spoilers, wheels, exhausts, lights, kits, paint and finishes, decals, tint, neon and ride height | NOT STARTED |
-| GAR-03 | Engine, turbo, gearbox, differential, suspension, brakes, tyres, weight, nitrous and ECU upgrades with measured effects | NOT STARTED |
+| GAR-01 | Garage camera, live preview, prices, installation, removal and persistence | TESTED |
+| GAR-02 | Bumpers, skirts, bonnets, spoilers, wheels, exhausts, lights, kits, paint and finishes, decals, tint, neon and ride height | IN PROGRESS |
+| GAR-03 | Engine, turbo, gearbox, differential, suspension, brakes, tyres, weight, nitrous and ECU upgrades with measured effects | IN PROGRESS |
+| GAR-04 | Paint, engine, tyre and brake purchases and equipped effects in Dockside Customs | TESTED |
 | EVENT-01 | Circuit, sprint, drift, drag, tight circuit, rival, time trial and free roam | IN PROGRESS |
 | EVENT-03 | Development time trial with ordered checkpoints, countdown, timeout, course bounds, recovery invalidation and retry | TESTED |
 | EVENT-04 | Point-to-point Harbor Sprint entered from free roam, with countdown, ordered gates, course guidance, result and return to free roam | TESTED |
@@ -26,7 +27,7 @@
 | AI-01 | Racing lines, corner braking, overtakes, avoidance, recovery, alternate routes, traffic response, nitrous and difficulty | IN PROGRESS |
 | AI-02 | Civilian lanes, junctions and collision avoidance | IN PROGRESS |
 | AI-03 | Harbor civilian lane following, phased intersection signals, and yielding to parked vehicles | TESTED |
-| CAREER-01 | Vehicle purchases and sales, rewards, unlocks, reputation, rivals and sponsorships | NOT STARTED |
+| CAREER-01 | Vehicle purchases and sales, rewards, unlocks, reputation, rivals and sponsorships | IN PROGRESS |
 | CAREER-02 | Balanced eight-hour career, championships, finale and post-career free roam | NOT STARTED |
 | ART-01 | Original licensed assets, materials, lighting, reflections, fog and road detail | IN PROGRESS |
 | ART-02 | Smoke, tyre marks, nitrous, motion blur, shake and quality controls | NOT STARTED |
@@ -36,6 +37,7 @@
 | UI-02 | Functional keyboard, mouse, gamepad and touchscreen navigation | IN PROGRESS |
 | SAVE-01 | Versioned and corruption-resistant autosaves for career, money, cars, parts, unlocks, results, records, settings and mappings | IN PROGRESS |
 | SAVE-02 | Best valid time per event and drivetrain profile, with slower and invalid runs preserving the record | TESTED |
+| SAVE-03 | Versioned garage inventory, balance and first-event rewards with backup recovery and rollback | TESTED |
 | WIN-01 | Native Windows export, remapping, window mode, resolution, graphics and FPS settings | NOT STARTED |
 | AND-01 | Native landscape Android export, adjustable touch, tilt, external controllers, scaling and suspend/resume | NOT STARTED |
 | PERF-01 | Device-tested 60 FPS target, 30 FPS option and Android memory and thermal validation | NOT STARTED |

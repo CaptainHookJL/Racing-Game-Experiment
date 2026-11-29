@@ -4,9 +4,12 @@ const Harbor = preload("res://district/harbor.tscn")
 const Car = preload("res://vehicle/car.gd")
 const RaceSession = preload("res://races/race_session.gd")
 const Records = preload("res://time_trial/records.gd")
+const Profile = preload("res://garage/profile.gd")
 
 const STAGING_POSITION := Vector3(-180.0, 0.85, 120.0)
 const HEAD_START_SECONDS := 17.0
+const DUEL_ID := "harbor_duel_v1"
+const DUEL_REWARD := 750
 
 var _passed := 0
 var _failed := 0
@@ -19,12 +22,16 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var district = Harbor.instantiate()
-	var records_path := "user://duel_smoke_%d_%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var run_id := "%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var records_path := "user://duel_smoke_%s.cfg" % run_id
+	var profile_path := "user://duel_smoke_%s.json" % run_id
 	var seeded := Records.new(records_path).submit("harbor_sprint_v1", 49.25) == Records.Result.SAVED
 	var original_records := FileAccess.get_file_as_string(records_path)
 	district.records_path = records_path
+	district.profile_path = profile_path
 	root.add_child(district)
 	current_scene = district
+	var initial_cash: int = district.profile.cash
 
 	var player: Car = district.car
 	player.player_controlled = false
@@ -59,8 +66,22 @@ func _run() -> void:
 		)
 		if started:
 			await _test_loss(district)
+			_expect(
+				district.profile.cash == initial_cash and not district.profile.has_reward(DUEL_ID),
+				"Losing the duel does not pay the victory reward",
+				"cash %d" % district.profile.cash,
+			)
 			await _tap_key(KEY_T)
 			await _test_win(district)
+			var saved_profile := Profile.new(profile_path)
+			var loaded := saved_profile.load_profile() == OK
+			_expect(
+				loaded and saved_profile.has_reward(DUEL_ID)
+					and saved_profile.cash == initial_cash + DUEL_REWARD
+					and district.profile.cash == saved_profile.cash,
+				"Winning the duel pays and persists the configured victory reward",
+				"cash %d, saved cash %d" % [district.profile.cash, saved_profile.cash],
+			)
 			await _tap_key(KEY_ESCAPE)
 			await _ticks(60)
 			_expect(
@@ -76,8 +97,9 @@ func _run() -> void:
 	)
 	district.queue_free()
 	await process_frame
-	if FileAccess.file_exists(records_path):
-		DirAccess.remove_absolute(records_path)
+	for path in [records_path, profile_path]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
 	print("Duel checks: %d passed, %d failed." % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 

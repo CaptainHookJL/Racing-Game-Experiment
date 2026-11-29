@@ -405,6 +405,7 @@ func _spawn_car(
 		_scene.queue_free()
 		await process_frame
 	_scene = Ground.instantiate()
+	_scene.profile_path = ""
 	var car = _scene.get_node("Car")
 	car.position = spawn
 	car.player_controlled = false

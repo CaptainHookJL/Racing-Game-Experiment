@@ -10,6 +10,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var ground := Ground.instantiate()
+	ground.profile_path = ""
 	root.add_child(ground)
 	current_scene = ground
 	var car: Car = ground.get_node("Car")

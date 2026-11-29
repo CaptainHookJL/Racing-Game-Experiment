@@ -11,6 +11,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var ground := Ground.instantiate()
+	ground.profile_path = ""
 	root.add_child(ground)
 	var player: Car = ground.get_node("Car")
 	player.player_controlled = false

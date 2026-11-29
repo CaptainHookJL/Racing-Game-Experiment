@@ -52,3 +52,18 @@ The traffic follower stopped at a 5.41 m center-to-center clearance from a parke
 The rival took 49.677 seconds to complete the ordered course and won against the automated player's 57.915-second finish. The player then won a separate run in 43.315 seconds without chassis contact. These are scripted driver test times measured from physical gate crossings.
 
 Linux software rendering displayed the new Lantern, the opponent marker and position HUD during the duel. Physical controller input, broader traffic routing, device performance and native platform exports remain open.
+
+### Dockside Customs
+
+Godot 4.7.2 on Linux passed all 116 default checks, including 20 garage checks and 12 duel checks. A separate driving probe reached the real entrance from the Harbor spawn under chassis forces, stopped 6.30 m from the beacon, and opened the garage. The modal pause held both the player and civilian cars in place.
+
+The garage tests verified an unpurchased paint preview, preview rotation, installed vehicle paint, separate ownership and equipment, removal and reinstallation, balance and inventory after reload, failed-write rollback, and recovery from a corrupt primary save. A second Godot process loaded a previously saved $590 balance, Oxide Red paint, and the tuned engine. A live OpenGL Compatibility run also exercised D-pad selection, A to buy and install, and B to close using injected gamepad events.
+
+| Upgrade | Stock | Installed | Test |
+| --- | ---: | ---: | --- |
+| Stage 1 engine torque | 215.0 Nm | 253.7 Nm | Configured peak torque |
+| Stage 1 launch speed | 4.92 m/s | 5.92 m/s | Matched 2.5-second launch |
+| Street Sport Tyres | 1.100 | 1.254 | Player grip coefficient, with civilian grip remaining 1.100 |
+| Fast Road Brakes | 4.11 m/s | 4.54 m/s | Speed removed over 50 ticks with the same 22% brake input |
+
+Two valid Sprint finishes paid $500 once. Harbor Duel paid $750 for its first win and left the balance unchanged after a loss. The solo personal-best file remained separate from Duel rewards. Physical controller input and native Windows and Android builds remain unverified.
