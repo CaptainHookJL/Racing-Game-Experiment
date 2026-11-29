@@ -9,10 +9,13 @@ godot --headless --path . --fixed-fps 60 --script res://tests/vehicle_smoke.gd &
 godot --headless --path . --fixed-fps 60 --script res://tests/powertrain_smoke.gd &&
 godot --headless --path . --fixed-fps 60 --script res://tests/controls_smoke.gd &&
 godot --headless --path . --fixed-fps 60 --script res://tests/race_smoke.gd &&
-godot --headless --path . --fixed-fps 60 --script res://tests/district_smoke.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/district_smoke.gd &&
+godot --headless --path . --fixed-fps 60 --script res://tests/traffic_smoke.gd &&
+godot --headless --path . --fixed-fps 60 --script res://tests/duel_smoke.gd &&
+godot --headless --path . --fixed-fps 60 --script res://tests/vehicle_visuals_smoke.gd
 ```
 
-In a graphical session, run `godot --path .` to start in Harbor. Follow the teal marker on the map to the Harbor Sprint beacon, slow below 11 km/h within 10 m, and press T or controller Y. Use the route paint, next gate and minimap to complete the sprint. Escape or D-pad left returns to free roam during or after the event. From free roam, Escape or D-pad left opens the proving ground for handling practice. Press H or D-pad up there to return to Harbor.
+In a graphical session, run `godot --path .` to start in Harbor. Follow the teal marker on the map to the Harbor Sprint beacon, slow below 11 km/h within 10 m, and press T or controller Y for the solo sprint. Press G or controller X at the same beacon to race a rival. Use the route paint, next gate and minimap to complete the event. T or Y retries the current event. Escape or D-pad left returns to free roam during or after the event. From free roam, Escape or D-pad left opens the proving ground for handling practice. Press H or D-pad up there to return to Harbor.
 
 To go directly to the original practice areas, start `godot --path . res://proving_ground.tscn` or `godot --path . res://time_trial/time_trial.tscn`.
 
@@ -27,15 +30,16 @@ To go directly to the original practice areas, start `godot --path . res://provi
 | Switch transmission mode | M | View |
 | Recover vehicle | R | Start |
 
-The default profile drives the rear wheels. Append `-- --drive=fwd` or `-- --drive=awd` to select a tuning profile on the same development car. Harbor Sprint has an 85-second time limit, and the proving-ground circuit has 95 seconds. Both start timing at GO. Recovery and extended time outside the course invalidate the run. Personal bests are stored per event and profile in `user://time_trial_records.cfg`.
+The default profile drives the rear wheels. Append `-- --drive=fwd` or `-- --drive=awd` to select a tuning profile on the same development car. Harbor Sprint has an 85-second time limit, and the proving-ground circuit has 95 seconds. Both start timing at GO. Recovery and extended time outside the course invalidate the run. Solo personal bests are stored per course and profile in `user://time_trial_records.cfg`.
 
 ## Asset source
 
-The original Vesper body and wheel are included as GLB files. To regenerate them from a clean Blender session, use Blender 4.3 from the checkout:
+The original Vesper body, shared wheel and Lantern body are included as GLB files. To regenerate them from a clean Blender session, use Blender 4.3 from the checkout:
 
 ```sh
 blender --background --factory-startup --python vehicle/art/build_vesper_coupe.py
 blender --background --factory-startup --python vehicle/art/build_vesper_wheel.py
+blender --background --factory-startup --python vehicle/art/build_lantern.py
 ```
 
 ## Windows and Android

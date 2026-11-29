@@ -9,6 +9,7 @@ const COURSE_COLOR := Color("#90a3b9")
 const DRIVER_COLOR := Color("#f2f8ff")
 const CHECKPOINT_COLOR := Color("#57e3d3")
 const FINISH_COLOR := Color("#ffd27c")
+const RIVAL_COLOR := Color("#ff9f75")
 
 var _course := PackedVector2Array()
 var _projected_course := PackedVector2Array()
@@ -22,6 +23,8 @@ var _has_driver := false
 var _target_position := Vector2.ZERO
 var _has_target := false
 var _target_is_finish := false
+var _rival_position := Vector2.ZERO
+var _show_rival := false
 
 
 func _ready() -> void:
@@ -90,8 +93,19 @@ func _draw() -> void:
 		else:
 			draw_circle(target, 6.5, OUTLINE, true, -1.0, true)
 			draw_circle(target, 4.25, CHECKPOINT_COLOR, true, -1.0, true)
+	if _show_rival:
+		var margin := Vector2.ONE * MARKER_INSET
+		var point := _project(_rival_position).clamp(margin, size - margin)
+		draw_circle(point, 5.5, OUTLINE, true, -1.0, true)
+		draw_circle(point, 3.8, RIVAL_COLOR, true, -1.0, true)
 	if _has_driver:
 		_draw_driver()
+
+
+func update_rival(position: Vector3, enabled: bool) -> void:
+	_rival_position = _ground_position(position)
+	_show_rival = enabled
+	queue_redraw()
 
 
 func _project_course() -> void:

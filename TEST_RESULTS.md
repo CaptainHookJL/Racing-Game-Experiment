@@ -36,3 +36,19 @@ The Harbor runtime test drove toward the beacon, checked rejection outside range
 | RWD | 40.549 s |
 | FWD | 54.958 s |
 | AWD | 39.658 s |
+
+### Civilian traffic and Harbor Duel
+
+The default Godot 4.7.2 Linux suite passes 94 checks. The solo Sprint regression also passes all 12 district checks with FWD and AWD.
+
+| Suite | Checks passed | Verified behaviour |
+| --- | ---: | --- |
+| Traffic | 8 | Four physics-driven commuters, lane following, stop and restart at a signal, yielding to a parked player, resuming when clear, and Sprint checkpoint progress while traffic runs |
+| Harbor Duel | 10 | Beacon entry, synchronized countdown, every rival checkpoint, both finish orders, retry, free-roam return, and unchanged solo record file |
+| Vehicle visuals | 5 | Both models bind their optics, braking increases rear-lamp output, cars use isolated materials, neutral leaves reverse lamps off, and reverse illuminates them |
+
+The traffic follower stopped at a 5.41 m center-to-center clearance from a parked player. The red-light test held for 10.17 seconds before proceeding on green. The traffic scenario registered zero chassis contacts.
+
+The rival took 49.677 seconds to complete the ordered course and won against the automated player's 57.915-second finish. The player then won a separate run in 43.315 seconds without chassis contact. These are scripted driver test times measured from physical gate crossings.
+
+Linux software rendering displayed the new Lantern, the opponent marker and position HUD during the duel. Physical controller input, broader traffic routing, device performance and native platform exports remain open.

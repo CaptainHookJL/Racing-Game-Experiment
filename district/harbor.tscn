@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://time_trial/trial_view.tscn" id="1"]
 [ext_resource type="Script" path="res://district/harbor.gd" id="2"]
@@ -7,6 +7,10 @@
 [ext_resource type="Script" path="res://district/harbor_sprint.gd" id="5"]
 
 [ext_resource type="Script" path="res://district/harbor_map.gd" id="6"]
+[ext_resource type="PackedScene" path="res://traffic/harbor_signals.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://traffic/civilian_traffic.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://vehicle/lantern.tscn" id="9"]
+[ext_resource type="Script" path="res://races/harbor_rival.gd" id="10"]
 
 [sub_resource type="Environment" id="night"]
 background_mode = 1
@@ -67,6 +71,15 @@ font_size = 92
 outline_size = 14
 pixel_size = 0.008
 text = "HARBOR SPRINT"
+
+[node name="Signals" parent="." index="10" instance=ExtResource("7")]
+
+[node name="Traffic" parent="." index="11" instance=ExtResource("8")]
+signals_path = NodePath("../Signals")
+vehicle_scene = ExtResource("9")
+
+[node name="Rival" type="Node3D" parent="." index="12"]
+script = ExtResource("10")
 
 [node name="HarborMap" type="Control" parent="Overlay/MapPanel" index="1"]
 layout_mode = 2

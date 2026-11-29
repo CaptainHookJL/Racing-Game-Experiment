@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://vehicle/car.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://vehicle/art/lantern.glb" id="2"]
+[ext_resource type="Resource" path="res://vehicle/presets/lantern_fleet.tres" id="3"]
+
+[node name="Lantern" instance=ExtResource("1")]
+mass = 1130.0
+center_of_mass = Vector3(0, -0.10, 0)
+drivetrain_spec = ExtResource("3")
+
+[node name="BodyVisual" parent="." index="1"]
+model = ExtResource("2")
+
+[node name="LeftHeadlight" parent="." index="3"]
+position = Vector3(0, 0.20, -1.80)
+rotation_degrees = Vector3(-5, 0, 0)
+light_energy = 1.55
+spot_range = 24.0
+
+[node name="RightHeadlight" parent="." index="4"]
+visible = false

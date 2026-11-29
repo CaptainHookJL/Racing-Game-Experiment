@@ -39,6 +39,7 @@ MESH = material("Graphite inlet", (0.008, 0.013, 0.018), 0.65, 0.26)
 ALLOY = material("Brushed alloy", (0.39, 0.47, 0.57), 0.25, 0.82)
 HEADLIGHT = material("Pearl optic", (0.52, 0.84, 1.0), 0.19, 0.1, 1.4)
 AMBER = material("Amber optic", (1.0, 0.25, 0.025), 0.24, 0.1, 0.9)
+REVERSE = material("Reverse optic", (0.61, 0.77, 0.86), 0.22, 0.1)
 TAILLIGHT = material("Ruby optic", (0.82, 0.025, 0.068), 0.23, 0.16, 1.1)
 PLATE = material("Ivory plate", (0.62, 0.68, 0.72), 0.55, 0.08)
 
@@ -209,6 +210,8 @@ for side in (-1, 1):
     fascia("Corner brake duct", [(0.477, -0.183, -1.851), (0.474, -0.251, -1.851), (0.55, -0.249, -1.851), (0.581, -0.174, -1.851)], MESH, side, True)
     fascia("Rear lamp bezel", [(0.27, 0.116, 1.848), (0.26, -0.048, 1.851), (0.63, -0.063, 1.849), (0.742, 0.04, 1.818), (0.65, 0.128, 1.841)], SEAL, side)
     fascia("Ruby rear boomerang", [(0.304, 0.095, 1.853), (0.30, 0.031, 1.853), (0.59, 0.016, 1.853), (0.668, -0.011, 1.841), (0.711, 0.048, 1.823), (0.61, 0.093, 1.853)], TAILLIGHT, side)
+    fascia("Clear reversing pill", [(0.199, 0.024, 1.851), (0.282, 0.024, 1.851),
+          (0.281, 0.061, 1.851), (0.204, 0.061, 1.851)], REVERSE, side)
     fascia("Rear bumper reflector", [(0.50, -0.192, 1.851), (0.50, -0.217, 1.851), (0.65, -0.207, 1.843), (0.668, -0.184, 1.838)], TAILLIGHT, side)
 for y in [-0.251, -0.211, -0.171]:
     fascia("Intake blade", [(-0.368, y, -1.854), (-0.365, y-0.012, -1.854), (0.365, y-0.012, -1.854), (0.368, y, -1.854)], DARK_PAINT, rear=True)

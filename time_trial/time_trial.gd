@@ -30,17 +30,17 @@ var _best_time := 0.0
 var _record_result := Records.Result.UNCHANGED
 var _start_requested := false
 var _course_valid := false
+var _course_gates: Array[RaceGate]
 var _gate_markers: Array[Marker3D]
 var _off_course_time := 0.0
 
 
 func _ready() -> void:
 	super._ready()
-	var gates: Array[RaceGate] = []
 	_gate_markers = route.get_gates()
 	for marker in _gate_markers:
-		gates.append(RaceGate.new(marker.global_transform, route.gate_width, 4.0))
-	_course_valid = session.configure(gates, 1, time_limit_seconds)
+		_course_gates.append(RaceGate.new(marker.global_transform, route.gate_width, 4.0))
+	_course_valid = session.configure(_course_gates, 1, time_limit_seconds)
 	_route_map.configure(route)
 	_left_post.position.x = -route.gate_width * 0.5
 	_right_post.position.x = route.gate_width * 0.5
@@ -87,20 +87,28 @@ func _physics_process(delta: float) -> void:
 	var previous_state := session.state
 	session.step(delta, car.global_position)
 	if session.state == RaceSession.State.RUNNING:
-		var course_limit: float = route.gate_width * 0.5 + COURSE_EDGE_MARGIN
-		if route.get_distance_from_course(car.global_position) > course_limit:
+		if _outside_course_limits(car.global_position):
 			_off_course_time += delta
 			if _off_course_time >= OFF_COURSE_GRACE:
 				session.invalidate("Course limits exceeded")
 		else:
 			_off_course_time = 0.0
 	if session.state == RaceSession.State.FINISHED and previous_state != session.state:
-		_record_result = _records.submit(_record_key, session.elapsed)
-		if _record_result == Records.Result.SAVED:
-			_best_time = session.elapsed
+		_on_trial_finished()
 	if session.state != previous_state:
 		car.drive_enabled = session.state == RaceSession.State.RUNNING
 	_update_trial_display()
+
+
+func _outside_course_limits(position: Vector3) -> bool:
+	var course_limit: float = route.gate_width * 0.5 + COURSE_EDGE_MARGIN
+	return route.get_distance_from_course(position) > course_limit
+
+
+func _on_trial_finished() -> void:
+	_record_result = _records.submit(_record_key, session.elapsed)
+	if _record_result == Records.Result.SAVED:
+		_best_time = session.elapsed
 
 
 func _on_car_recovered(position: Vector3) -> void:

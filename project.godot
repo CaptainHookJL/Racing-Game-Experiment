@@ -92,6 +92,12 @@ district_enter={
 , Object(InputEventJoypadButton,"button_index":11)
 ]
 }
+duel_start={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":71)
+, Object(InputEventJoypadButton,"button_index":2)
+]
+}
 
 [rendering]
 renderer/rendering_method="gl_compatibility"

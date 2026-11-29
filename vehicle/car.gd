@@ -37,6 +37,7 @@ class Wheel:
 
 var throttle := 0.0
 var brake := 0.0
+var brake_lights_on := false
 var steering := 0.0
 var handbrake := 0.0
 var nitrous_requested := false
@@ -81,6 +82,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		state.linear_velocity = Vector3.ZERO
 		state.angular_velocity = Vector3.ZERO
 		grounded_wheels = 0
+		brake_lights_on = false
 		shift_request = 0
 		for wheel in _wheels:
 			wheel.omega = 0.0
@@ -122,6 +124,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		elif reverse_selected:
 			drive_throttle = 0.0
 
+	brake_lights_on = service_brake > 0.10
 	var front_fraction := clampf(powertrain.spec.front_torque_fraction, 0.0, 1.0)
 	var front_omega := (_wheels[0].omega + _wheels[1].omega) * 0.5
 	var rear_omega := (_wheels[2].omega + _wheels[3].omega) * 0.5

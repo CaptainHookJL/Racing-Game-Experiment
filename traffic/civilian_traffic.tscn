@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://traffic/civilian_traffic.gd" id="1_driver"]
+[ext_resource type="PackedScene" path="res://vehicle/car.tscn" id="2_car"]
+
+[node name="CivilianTraffic" type="Node3D"]
+script = ExtResource("1_driver")
+vehicle_scene = ExtResource("2_car")

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://vehicle/drivetrain_spec.gd" id="1"]
+
+[resource]
+resource_name = "Lantern commuter"
+script = ExtResource("1")
+idle_rpm = 780.0
+launch_rpm = 2400.0
+redline_rpm = 6450.0
+peak_torque = 154.0
+forward_ratios = PackedFloat32Array(3.45, 2.11, 1.38, 1.03, 0.81)
+final_drive = 4.07
+front_torque_fraction = 1.0
+limited_slip = 0.12

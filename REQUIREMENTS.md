@@ -12,7 +12,8 @@
 | WORLD-03 | Discoverable events, garages, dealers, shops, streetlights, traffic lights and collision geometry | IN PROGRESS |
 | WORLD-05 | Harbor development district with connected streets, colliding structures and boundaries, nighttime street lighting and event entry | TESTED |
 | WORLD-04 | Streaming, culling and LOD at representative world density | NOT STARTED |
-| CAR-01 | 15 distinct original tuner vehicles with unique geometry and mechanical specs | NOT STARTED |
+| CAR-01 | 15 distinct original tuner vehicles with unique geometry and mechanical specs | IN PROGRESS |
+| CAR-03 | Vesper and Lantern body meshes with per-vehicle brake and reverse optics | TESTED |
 | CAR-02 | Wheel and steering animation, lights, exhaust and vehicle-specific audio | IN PROGRESS |
 | GAR-01 | Garage camera, live preview, prices, installation, removal and persistence | NOT STARTED |
 | GAR-02 | Bumpers, skirts, bonnets, spoilers, wheels, exhausts, lights, kits, paint and finishes, decals, tint, neon and ride height | NOT STARTED |
@@ -20,9 +21,11 @@
 | EVENT-01 | Circuit, sprint, drift, drag, tight circuit, rival, time trial and free roam | IN PROGRESS |
 | EVENT-03 | Development time trial with ordered checkpoints, countdown, timeout, course bounds, recovery invalidation and retry | TESTED |
 | EVENT-04 | Point-to-point Harbor Sprint entered from free roam, with countdown, ordered gates, course guidance, result and return to free roam | TESTED |
+| EVENT-05 | Head-to-head Harbor Duel lifecycle, shared countdown, real opponent gate crossing and results | TESTED |
 | EVENT-02 | At least 40 distinct routes with rules, rewards and tested checkpoints | NOT STARTED |
-| AI-01 | Racing lines, corner braking, overtakes, avoidance, recovery, alternate routes, traffic response, nitrous and difficulty | NOT STARTED |
-| AI-02 | Civilian lanes, junctions and collision avoidance | NOT STARTED |
+| AI-01 | Racing lines, corner braking, overtakes, avoidance, recovery, alternate routes, traffic response, nitrous and difficulty | IN PROGRESS |
+| AI-02 | Civilian lanes, junctions and collision avoidance | IN PROGRESS |
+| AI-03 | Harbor civilian lane following, phased intersection signals, and yielding to parked vehicles | TESTED |
 | CAREER-01 | Vehicle purchases and sales, rewards, unlocks, reputation, rivals and sponsorships | NOT STARTED |
 | CAREER-02 | Balanced eight-hour career, championships, finale and post-career free roam | NOT STARTED |
 | ART-01 | Original licensed assets, materials, lighting, reflections, fog and road detail | IN PROGRESS |

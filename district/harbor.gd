@@ -1,18 +1,27 @@
 extends "res://time_trial/time_trial.gd"
 
 const HarborMap = preload("res://district/harbor_map.gd")
+const HarborRival = preload("res://races/harbor_rival.gd")
 
 const JOIN_RADIUS := 10.0
 const JOIN_SPEED := 3.0
 const ROAM_RECOVERY := Transform3D(Basis.IDENTITY, Vector3(-180.0, 0.85, 150.0))
 
 var in_event := false
+var is_duel := false
+var duel_result := ""
+var rival_session := RaceSession.new()
+var rival_car: RigidBody3D:
+	get:
+		return _rival.car
 
 @onready var _event_beacon: Node3D = $EventBeacon
 @onready var _map_panel: PanelContainer = $Overlay/MapPanel
 @onready var _harbor_map: HarborMap = $Overlay/MapPanel/HarborMap
+@onready var _rival: HarborRival = $Rival
 
 var _departure := ROAM_RECOVERY
+var _rival_off_course_time := 0.0
 
 
 func _configure_initial_driving() -> void:
@@ -26,6 +35,15 @@ func get_event_distance() -> float:
 
 
 func start_trial() -> void:
+	_start_event(is_duel)
+
+
+func start_duel() -> void:
+	if not in_event or is_duel:
+		_start_event(true)
+
+
+func _start_event(duel: bool) -> void:
 	if not _course_valid or _start_requested:
 		return
 	if not in_event:
@@ -37,7 +55,16 @@ func start_trial() -> void:
 		if forward.length_squared() > 0.04:
 			exit_basis = Basis.looking_at(-forward)
 		_departure = Transform3D(exit_basis, Vector3(car.position.x, 0.85, car.position.z))
-		in_event = true
+
+	if duel:
+		rival_session.reset()
+		rival_session.configure(_course_gates, 1, time_limit_seconds)
+		if _rival.prepare(route, route.get_start_transform()) == null:
+			return
+	_rival_off_course_time = 0.0
+	duel_result = ""
+	in_event = true
+	is_duel = duel
 	super.start_trial()
 	_update_mode_ui()
 
@@ -50,7 +77,11 @@ func leave_trial() -> void:
 		var finish: Transform3D = route.get_course_transform(route.get_course_length())
 		recovery = finish.translated(Vector3.UP * 0.85 - finish.basis.z * 8.0)
 	in_event = false
+	is_duel = false
+	duel_result = ""
 	session.reset()
+	rival_session.reset()
+	_rival.clear()
 	_start_requested = false
 	car.drive_enabled = true
 	car.recover_at(recovery)
@@ -59,14 +90,59 @@ func leave_trial() -> void:
 
 
 func _on_car_recovered(position: Vector3) -> void:
-	if in_event:
-		super._on_car_recovered(position)
+	if not in_event:
+		return
+	var starting := _start_requested
+	super._on_car_recovered(position)
+	if not is_duel:
+		return
+	if starting:
+		rival_session.start(rival_car.global_position)
+	elif session.state == RaceSession.State.FAILED:
+		duel_result = "Did not finish"
+		rival_session.invalidate("Player recovered")
+		_rival.set_racing(false)
+
+
+func _physics_process(delta: float) -> void:
+	if is_duel and rival_car != null:
+		rival_session.step(delta, rival_car.global_position)
+		if rival_session.state == RaceSession.State.RUNNING:
+			if _outside_course_limits(rival_car.global_position):
+				_rival_off_course_time += delta
+				if _rival_off_course_time >= OFF_COURSE_GRACE:
+					rival_session.invalidate("Rival exceeded course limits")
+			else:
+				_rival_off_course_time = 0.0
+
+	super._physics_process(delta)
+	if is_duel:
+		if session.state == RaceSession.State.FAILED and duel_result.is_empty():
+			duel_result = "Lost" if rival_session.state == RaceSession.State.FINISHED else "Did not finish"
+			_update_trial_display()
+		_rival.set_racing(session.is_active() and rival_session.state == RaceSession.State.RUNNING)
+
+
+func _on_trial_finished() -> void:
+	if not is_duel:
+		super._on_trial_finished()
+		return
+	duel_result = "Won"
+	if rival_session.state == RaceSession.State.FINISHED:
+		var gap := session.elapsed - rival_session.elapsed
+		if absf(gap) <= 0.001:
+			duel_result = "Tied"
+		elif gap > 0.0:
+			duel_result = "Lost"
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("trial_start"):
 		get_viewport().set_input_as_handled()
 		start_trial()
+	elif event.is_action_pressed("duel_start"):
+		get_viewport().set_input_as_handled()
+		start_duel()
 	elif event.is_action_pressed("trial_leave"):
 		get_viewport().set_input_as_handled()
 		if in_event:
@@ -81,12 +157,16 @@ func _update_control_hints() -> void:
 	if in_event:
 		controls.text += "\nY  Retry   D-pad left  Free roam" if uses_gamepad else "\nT  Retry   Esc  Free roam"
 	else:
-		controls.text += "\nY  Join event   D-pad left  Proving ground" if uses_gamepad else "\nT  Join event   Esc  Proving ground"
+		controls.text += (
+			"\nY  Time trial   X  Duel   D-pad left  Proving ground" if uses_gamepad
+			else "\nT  Time trial   G  Duel   Esc  Proving ground"
+		)
 
 
 func _update_mode_ui() -> void:
 	_event_beacon.visible = not in_event
 	_route_map.visible = in_event
+	_route_map.update_rival(Vector3.ZERO, false)
 	route.set_guidance_visible(in_event)
 	_harbor_map.visible = not in_event
 	_map_panel.offset_top = -264.0 if in_event else -162.0
@@ -96,6 +176,8 @@ func _update_mode_ui() -> void:
 func _update_trial_display() -> void:
 	if in_event:
 		super._update_trial_display()
+		if is_duel:
+			_update_duel_display()
 		return
 
 	_indicator.hide()
@@ -107,5 +189,33 @@ func _update_trial_display() -> void:
 	elif car.linear_velocity.length() > JOIN_SPEED:
 		_timer.text = "Slow down to join"
 	else:
-		_timer.text = "T to start" if Input.get_connected_joypads().is_empty() else "Y to start"
+		_timer.text = "T  Time trial   G  Duel" if Input.get_connected_joypads().is_empty() else "Y  Time trial   X  Duel"
 	_best.text = "Free roam"
+
+
+func _update_duel_display() -> void:
+	if rival_car != null:
+		_route_map.update_rival(rival_car.global_position, true)
+	if not duel_result.is_empty():
+		_status.text = duel_result + " · " + _status.text
+	if rival_session.state == RaceSession.State.FINISHED:
+		_best.text = "Rival  " + _time_text(rival_session.elapsed)
+	elif rival_session.state == RaceSession.State.FAILED:
+		_best.text = "Rival did not finish"
+	elif session.state == RaceSession.State.FINISHED:
+		_best.text = "Rival behind at finish"
+	elif rival_session.state == RaceSession.State.RUNNING:
+		var next := rival_session.next_gate_index
+		var rank := "1st" if _player_leads() else "2nd"
+		var rival_target := "finish" if next == 0 else "gate %d" % next
+		_best.text = "%s of 2 · Rival near %s" % [rank, rival_target]
+	else:
+		_best.text = "Harbor Duel"
+
+
+func _player_leads() -> bool:
+	var player_gate := session.next_gate_index if session.next_gate_index != 0 else _course_gates.size()
+	var rival_gate := rival_session.next_gate_index if rival_session.next_gate_index != 0 else _course_gates.size()
+	if player_gate != rival_gate:
+		return player_gate > rival_gate
+	return route.get_course_station(car.global_position) >= route.get_course_station(rival_car.global_position)

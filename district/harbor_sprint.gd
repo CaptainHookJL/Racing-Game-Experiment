@@ -60,6 +60,12 @@ func get_distance_from_course(position: Vector3) -> float:
 	return local_position.distance_to(_course.get_closest_point(local_position))
 
 
+func get_course_station(position: Vector3) -> float:
+	var local_position := to_local(position)
+	local_position.y = 0.0
+	return _course.get_closest_offset(local_position)
+
+
 func set_guidance_visible(active: bool) -> void:
 	_guide.visible = active
 
