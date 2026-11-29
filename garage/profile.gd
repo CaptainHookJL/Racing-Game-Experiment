@@ -10,10 +10,10 @@ const VERSION := 2
 const LEGACY_VERSION := 1
 const STARTER_CASH := 1800
 const MAX_CASH := 2147483647
-const EVENT_REWARDS := {
-	"harbor_sprint_v1": 500,
-	"harbor_duel_v1": 750,
-}
+const Events = preload("res://career/harbor_events.gd")
+const EVENT_REWARDS := Events.REWARDS
+const HISTORY_LIMIT := 24
+const MAX_RESULT_MS := 3600000
 
 enum Result {
 	OK,
@@ -30,6 +30,8 @@ enum Result {
 	VEHICLE_LOCKED,
 	VEHICLE_NOT_OWNED,
 	VEHICLE_ALREADY_SELECTED,
+	INVALID_RESULT,
+	EVENT_LOCKED,
 }
 
 static var _file_lock := Mutex.new()
@@ -88,6 +90,35 @@ func get_vehicle_equipped_part(vehicle_id: String, slot: String) -> Dictionary:
 
 func has_reward(event_id: String) -> bool:
 	return _data["rewarded"].has(event_id)
+
+
+func is_event_unlocked(event_id: String) -> bool:
+	return Events.is_unlocked(event_id, _data["rewarded"])
+
+
+func event_history() -> Array:
+	return _data["event_history"].duplicate(true)
+
+
+func record_event(event_id: String, outcome: Events.Outcome, seconds: float) -> Result:
+	if not Events.valid_outcome(event_id, outcome):
+		return Result.INVALID_RESULT
+	if not is_finite(seconds) or seconds < 0.001 or seconds > MAX_RESULT_MS / 1000.0:
+		return Result.INVALID_RESULT
+	var before := _data
+	if not Events.is_unlocked(event_id, before["rewarded"]):
+		return Result.EVENT_LOCKED
+	var candidate := before.duplicate(true)
+	var history: Array = candidate["event_history"]
+	if history.size() == HISTORY_LIMIT:
+		history.pop_front()
+	history.append({
+		"event": event_id, "outcome": outcome, "time_ms": roundi(seconds * 1000.0),
+		"vehicle": before["active_vehicle"],
+	})
+	if Events.earns_reward(outcome) and not candidate["rewarded"].has(event_id):
+		_credit_reward(candidate, event_id)
+	return _commit(before, candidate)
 
 
 func owns_vehicle(vehicle_id: String) -> bool:
@@ -183,13 +214,19 @@ func award_once(event_id: String) -> Result:
 	if not EVENT_REWARDS.has(event_id):
 		return Result.INVALID_EVENT
 	var before := _data
+	if not Events.is_unlocked(event_id, before["rewarded"]):
+		return Result.EVENT_LOCKED
 	if before["rewarded"].has(event_id):
 		return Result.ALREADY_REWARDED
 
 	var candidate := before.duplicate(true)
-	candidate["cash"] = mini(MAX_CASH, int(before["cash"]) + int(EVENT_REWARDS[event_id]))
-	candidate["rewarded"].append(event_id)
+	_credit_reward(candidate, event_id)
 	return _commit(before, candidate)
+
+
+static func _credit_reward(candidate: Dictionary, event_id: String) -> void:
+	candidate["cash"] = mini(MAX_CASH, int(candidate["cash"]) + int(EVENT_REWARDS[event_id]))
+	candidate["rewarded"].append(event_id)
 
 
 static func result_message(result: Result) -> String:
@@ -340,6 +377,10 @@ static func _normalize(data: Dictionary, version: int) -> Dictionary:
 	var normalized := _default_data()
 	normalized["cash"] = balance
 	normalized["rewarded"] = rewarded
+	var history: Variant = data.get("event_history", [])
+	if not _has_valid_history(history, rewarded):
+		return {}
+	normalized["event_history"] = history
 	if version == LEGACY_VERSION:
 		if not _has_valid_inventory(data):
 			return {}
@@ -388,6 +429,27 @@ static func _has_valid_inventory(inventory: Dictionary) -> bool:
 	return true
 
 
+static func _has_valid_history(history: Variant, rewarded: Array) -> bool:
+	if not history is Array or history.size() > HISTORY_LIMIT:
+		return false
+	for entry: Variant in history:
+		if not entry is Dictionary:
+			return false
+		var event_id: Variant = entry.get("event")
+		var vehicle_id: Variant = entry.get("vehicle")
+		var outcome := _read_integer(entry.get("outcome"))
+		var millis := _read_integer(entry.get("time_ms"))
+		if not event_id is String or not Events.valid_outcome(event_id, outcome):
+			return false
+		if not vehicle_id is String or not VehicleCatalog.IDS.has(vehicle_id):
+			return false
+		if millis <= 0 or millis > MAX_RESULT_MS or not Events.is_unlocked(event_id, rewarded):
+			return false
+		if Events.earns_reward(outcome) and not rewarded.has(event_id):
+			return false
+	return true
+
+
 static func _has_valid_rewards(rewarded: Variant) -> bool:
 	if not rewarded is Array:
 		return false
@@ -396,7 +458,7 @@ static func _has_valid_rewards(rewarded: Variant) -> bool:
 		if not event_id is String or not EVENT_REWARDS.has(event_id) or seen.has(event_id):
 			return false
 		seen[event_id] = true
-	return true
+	return not rewarded.has(Events.BREAKWATER) or Events.is_unlocked(Events.BREAKWATER, rewarded)
 
 
 static func _meets_unlock(vehicle: Dictionary, rewards: Array) -> bool:
@@ -417,6 +479,7 @@ static func _default_data() -> Dictionary:
 		"version": VERSION,
 		"cash": STARTER_CASH,
 		"rewarded": [],
+		"event_history": [],
 		"active_vehicle": VehicleCatalog.STARTER_ID,
 		"vehicles": {VehicleCatalog.STARTER_ID: _empty_inventory()},
 	}

@@ -30,6 +30,7 @@
 | AI-02 | Civilian lanes, junctions and collision avoidance | IN PROGRESS |
 | AI-03 | Harbor civilian lane following, phased intersection signals, and yielding to parked vehicles | TESTED |
 | CAREER-01 | Vehicle purchases and sales, rewards, unlocks, reputation, rivals and sponsorships | IN PROGRESS |
+| CAREER-03 | First Harbor chapter with Sprint, Duel and locked Breakwater Run, a journal and one-time rewards | TESTED |
 | CAREER-02 | Balanced eight-hour career, championships, finale and post-career free roam | NOT STARTED |
 | ART-01 | Original licensed assets, materials, lighting, reflections, fog and road detail | IN PROGRESS |
 | ART-02 | Smoke, tyre marks, nitrous, motion blur, shake and quality controls | NOT STARTED |
@@ -41,6 +42,7 @@
 | SAVE-02 | Best valid time per event and drivetrain profile, with slower and invalid runs preserving the record | TESTED |
 | SAVE-03 | Versioned garage inventory, balance and first-event rewards with backup recovery and rollback | TESTED |
 | SAVE-04 | Migrate version 1 profiles and persist active vehicle and separate vehicle inventories | TESTED |
+| SAVE-05 | Bounded timed event history, backward-compatible profile loading and first rewards in the same transaction | TESTED |
 | WIN-01 | Native Windows export, remapping, window mode, resolution, graphics and FPS settings | NOT STARTED |
 | AND-01 | Native landscape Android export, adjustable touch, tilt, external controllers, scaling and suspend/resume | NOT STARTED |
 | PERF-01 | Device-tested 60 FPS target, 30 FPS option and Android memory and thermal validation | NOT STARTED |

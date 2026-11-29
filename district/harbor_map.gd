@@ -14,16 +14,23 @@ var _player := Vector2.ZERO
 var _forward := Vector2.UP
 var _event := Vector2.ZERO
 var _garage := Vector2.ZERO
+var _breakwater := Vector2.ZERO
+var _breakwater_open := false
 
 
 func _get_minimum_size() -> Vector2:
 	return Vector2(104.0, 104.0)
 
 
-func update_markers(player: Transform3D, event_position: Vector3, garage_position: Vector3) -> void:
+func update_markers(
+	player: Transform3D, event_position: Vector3, garage_position: Vector3,
+	breakwater_position: Vector3, breakwater_open: bool
+) -> void:
 	_player = Vector2(player.origin.x, player.origin.z)
 	_event = Vector2(event_position.x, event_position.z)
 	_garage = Vector2(garage_position.x, garage_position.z)
+	_breakwater = Vector2(breakwater_position.x, breakwater_position.z)
+	_breakwater_open = breakwater_open
 	var forward := Vector2(-player.basis.z.x, -player.basis.z.z)
 	if forward.length_squared() > 0.04:
 		_forward = forward.normalized()
@@ -39,6 +46,8 @@ func _draw() -> void:
 
 	draw_string(get_theme_default_font(), Vector2(1, 11), "N", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 11, ROAD_COLOR)
 	draw_circle(center + _event * scale, 4.5, EVENT_COLOR, true, -1.0, true)
+	if _breakwater_open:
+		draw_circle(center + _breakwater * scale, 4.5, Color("#bd9cff"), true, -1.0, true)
 	var garage_marker := center + _garage * scale
 	draw_colored_polygon(PackedVector2Array([
 		garage_marker + Vector2.UP * 4.5,

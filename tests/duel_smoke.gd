@@ -4,6 +4,7 @@ const Harbor = preload("res://district/harbor.tscn")
 const Car = preload("res://vehicle/car.gd")
 const RaceSession = preload("res://races/race_session.gd")
 const Records = preload("res://time_trial/records.gd")
+const Events = preload("res://career/harbor_events.gd")
 const Profile = preload("res://garage/profile.gd")
 
 const STAGING_POSITION := Vector3(-180.0, 0.85, 120.0)
@@ -67,7 +68,9 @@ func _run() -> void:
 		if started:
 			await _test_loss(district)
 			_expect(
-				district.profile.cash == initial_cash and not district.profile.has_reward(DUEL_ID),
+				district.profile.cash == initial_cash and not district.profile.has_reward(DUEL_ID)
+					and district.profile.event_history().size() == 1
+					and district.profile.event_history()[0]["outcome"] == Events.Outcome.LOST,
 				"Losing the duel does not pay the victory reward",
 				"cash %d" % district.profile.cash,
 			)
@@ -78,7 +81,9 @@ func _run() -> void:
 			_expect(
 				loaded and saved_profile.has_reward(DUEL_ID)
 					and saved_profile.cash == initial_cash + DUEL_REWARD
-					and district.profile.cash == saved_profile.cash,
+					and district.profile.cash == saved_profile.cash
+					and saved_profile.event_history().size() == 2
+					and saved_profile.event_history()[1]["outcome"] == Events.Outcome.WON,
 				"Winning the duel pays and persists the configured victory reward",
 				"cash %d, saved cash %d" % [district.profile.cash, saved_profile.cash],
 			)
@@ -97,7 +102,7 @@ func _run() -> void:
 	)
 	district.queue_free()
 	await process_frame
-	for path in [records_path, profile_path]:
+	for path in [records_path, profile_path, profile_path + ".bak"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
 	print("Duel checks: %d passed, %d failed." % [_passed, _failed])

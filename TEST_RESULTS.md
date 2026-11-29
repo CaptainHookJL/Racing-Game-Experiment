@@ -80,3 +80,9 @@ The player Lantern loaded its own body, 1,130 kg mass and 154 Nm front-wheel-dri
 | Full solo Harbor Sprint in the roster test | 46.252 s | 57.175 s |
 
 Both finish times were written to their own record keys. The second run kept the first record and did not repeat the Sprint payment. Live OpenGL Compatibility rendering verified the changed body and a visible underglow effect in the showroom. Hardware controller, full vehicle roster and native platform testing remain open.
+
+### Harbor career chapter
+
+Godot 4.7.2 on Linux passed 145 checks, including 14 career checks. The career fixture verified existing v2 files load with empty history and no rewrite, a Duel loss keeps Breakwater locked, and a Duel win unlocks it after Sprint. Controller-independent keyboard input opened the journal, paused driving, and returned to free roam.
+
+The runtime driver completed all eight Breakwater gates in 29.450 s. Its personal best, result, and $900 first reward survived a profile reload. A repeat finish added history with no extra payment, and the ledger retained the latest 24 finishes. The existing Sprint and Duel physics smoke tests also verified that their completed results reached the history. A Linux OpenGL Compatibility window rendered the journal and its milestone and history rows with a sample profile.

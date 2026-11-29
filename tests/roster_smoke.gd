@@ -60,7 +60,8 @@ func _run() -> void:
 	var version := _saved_version()
 	_expect(
 		first_finished and profile.has_reward(SPRINT_ID) and profile.is_vehicle_unlocked(LANTERN)
-			and profile.cash == LEGACY_CASH + SPRINT_REWARD and version == 2 and vesper_record > 0.0,
+			and profile.cash == LEGACY_CASH + SPRINT_REWARD and version == 2 and vesper_record > 0.0
+			and profile.event_history().size() == 1 and profile.event_history()[0]["event"] == SPRINT_ID,
 		"Finishing Harbor Sprint earns cash, unlocks Lantern, and writes migrated v2 state",
 		"ready %s, profile v%d, cash %d, retained Vesper record key %s" % [
 			profile.is_vehicle_unlocked(LANTERN), version, profile.cash, old_record_key,

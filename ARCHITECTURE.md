@@ -16,6 +16,10 @@ Dockside Customs is a modal scene with an isolated preview of either catalog car
 
 The vehicle catalog supplies the factory body, mass, centre of mass and drivetrain. Driving scenes apply the selected factory configuration followed by saved paint, underglow and tuning. The chassis node stays in place when the model changes. Solo event record keys use the active car ID, retaining existing Vesper keys. Each car owns a drivetrain resource instance and factory tuning values, so changes do not compound or reach the civilian or rival cars. Paint uses a chassis-local material override. Service brake torque and tyre grip feed the existing wheel force calculation.
 
+The Harbor event catalog defines the chapter, unlock prerequisites and first rewards. A completed result updates the history and credits any first reward in the same profile transaction. The chapter derives its milestones from the reward ledger, so existing saves retain credit. Event history is an optional field in profile v2, and the loader defaults it to empty for older saves. The last 24 timed finishes preserve the event, result, car and elapsed milliseconds.
+
+The Sprint and Breakwater Run use the same route builder, gate session and race HUD. Each route defines its own centreline, gates, entry beacon and records key. Harbor switches the route at staging and restores its Sprint selection on return to free roam.
+
 Future race rules can share ordered route data with traffic and GPS. Keep road topology, streaming, save serialization and device input separate from event and chassis logic. Progression should commit results and rewards through the economy layer.
 
 Use Blender-authored glTF assets, budget material variations and mesh LODs per district, and profile representative scenes before increasing density. Keep device-specific input, rendering presets, and lifecycle behavior outside event and vehicle logic. Windows and Android exports require matching Godot templates. Android also requires a supported SDK and physical device or emulator validation.

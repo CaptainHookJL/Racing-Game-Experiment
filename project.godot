@@ -119,6 +119,13 @@ garage_toggle={
 ]
 }
 
+career_toggle={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":74)
+, Object(InputEventJoypadButton,"button_index":8)
+]
+}
+
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"

@@ -14,7 +14,8 @@ godot --headless --path . --fixed-fps 60 --script res://tests/traffic_smoke.gd &
 godot --headless --path . --fixed-fps 60 --script res://tests/duel_smoke.gd &&
 godot --headless --path . --fixed-fps 60 --script res://tests/vehicle_visuals_smoke.gd &&
 godot --headless --path . --fixed-fps 60 --script res://tests/garage_smoke.gd &&
-godot --headless --path . --fixed-fps 60 --script res://tests/roster_smoke.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/roster_smoke.gd &&
+godot --headless --path . --fixed-fps 60 --script res://tests/career_smoke.gd
 ```
 
 In a graphical session, run `godot --path .` to start in Harbor. Follow the teal marker on the map to the Harbor Sprint beacon, slow below 11 km/h within 10 m, and press T or controller Y for the solo sprint. Press G or controller X at the same beacon to race a rival. Use the route paint, next gate and minimap to complete the event. T or Y retries the current event. Escape or D-pad left returns to free roam during or after the event. From free roam, Escape or D-pad left opens the proving ground for handling practice. Press H or D-pad up there to return to Harbor.
@@ -33,6 +34,12 @@ To go directly to the original practice areas, start `godot --path . res://provi
 | Recover vehicle | R | Start |
 
 The starter Vesper drives the rear wheels. Append `-- --drive=fwd` or `-- --drive=awd` to try alternative drivetrains on the Vesper in development. Harbor Sprint has an 85-second time limit, and the proving-ground circuit has 95 seconds. Both start timing at GO. Recovery and extended time outside the course invalidate the run. Solo personal bests in `user://time_trial_records.cfg` are stored per course and car. The Vesper development drivetrains keep separate records.
+
+## Harbor career
+
+Press J or click the right stick in free roam to open the career journal. Finish the solo Harbor Sprint and win Harbor Duel to unlock Breakwater Run. Follow the violet map marker to the northern quay, slow below 11 km/h within 10 m, and press T or controller Y. Breakwater Run has eight gates and a 70-second time limit. The first finish pays $900. Escape or D-pad left returns to free roam.
+
+The journal shows the three milestones and six recent timed finishes, including Duel losses. The profile retains up to 24 results. Existing paid milestones carry forward, and history starts with new finishes.
 
 ## Dockside Customs
 

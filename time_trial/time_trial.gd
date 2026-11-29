@@ -37,6 +37,19 @@ var _off_course_time := 0.0
 
 func _ready() -> void:
 	super._ready()
+	_records = Records.new(records_path)
+	_configure_course(route, course_id, time_limit_seconds)
+
+	car.recovered.connect(_on_car_recovered)
+	_configure_initial_driving()
+	_update_trial_display()
+
+
+func _configure_course(selected_route: Node3D, id: String, limit: float) -> void:
+	route = selected_route
+	course_id = id
+	time_limit_seconds = limit
+	_course_gates.clear()
 	_gate_markers = route.get_gates()
 	for marker in _gate_markers:
 		_course_gates.append(RaceGate.new(marker.global_transform, route.gate_width, 4.0))
@@ -44,12 +57,7 @@ func _ready() -> void:
 	_route_map.configure(route)
 	_left_post.position.x = -route.gate_width * 0.5
 	_right_post.position.x = route.gate_width * 0.5
-	_records = Records.new(records_path)
 	_refresh_record_key()
-
-	car.recovered.connect(_on_car_recovered)
-	_configure_initial_driving()
-	_update_trial_display()
 
 
 func _refresh_record_key() -> void:

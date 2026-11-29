@@ -16,6 +16,15 @@ var _guide: MeshInstance3D
 
 func _ready() -> void:
 	_course.bake_interval = 0.4
+	_build_centerline()
+	# The shared session reserves gate zero for the final crossing.
+	_add_gate(get_course_length())
+	for distance: float in _intermediate_gates():
+		_add_gate(distance)
+	_build_guide()
+
+
+func _build_centerline() -> void:
 	_course.add_point(Vector3(-180, 0, 116))
 	_course.add_point(Vector3(-180, 0, 72), Vector3.ZERO, Vector3(0, 0, -CORNER_HANDLE))
 	_course.add_point(Vector3(-168, 0, 60), Vector3(-CORNER_HANDLE, 0, 0))
@@ -26,12 +35,10 @@ func _ready() -> void:
 	_course.add_point(Vector3(-168, 0, -60), Vector3.ZERO, Vector3(-CORNER_HANDLE, 0, 0))
 	_course.add_point(Vector3(-180, 0, -72), Vector3(0, 0, CORNER_HANDLE))
 	_course.add_point(Vector3(-180, 0, -153))
-	# The shared session reserves gate zero for the final crossing.
-	_add_gate(get_course_length())
-	for distance: float in INTERMEDIATE_GATES:
-		_add_gate(distance)
-	_build_guide()
 
+
+func _intermediate_gates() -> Array:
+	return INTERMEDIATE_GATES
 
 func get_start_transform() -> Transform3D:
 	return get_course_transform(0.0).translated(Vector3.UP * SPAWN_HEIGHT)
