@@ -1,5 +1,5 @@
 extends RefCounted
-## Times an ordered run around a closed route. Gate zero completes each lap.
+## Times a run through ordered gates. Gate zero completes the lap or point-to-point run.
 
 const RaceGate = preload("res://races/race_gate.gd")
 const FALSE_START_DISTANCE := 1.5

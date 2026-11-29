@@ -62,7 +62,20 @@ func _run() -> void:
 		_fail("Escape did not return to the proving ground")
 		return
 
-	print("6 keyboard and HUD checks passed: mode, neutral, boosted drive, reset and both scene transitions.")
+	_key(KEY_H, true)
+	await _ticks(8)
+	_key(KEY_H, false)
+	if current_scene == null or current_scene.name != &"Harbor":
+		_fail("H did not open Harbor")
+		return
+	_key(KEY_ESCAPE, true)
+	await _ticks(8)
+	_key(KEY_ESCAPE, false)
+	if current_scene == null or current_scene.name != &"ProvingGround":
+		_fail("Escape from free roam did not open the proving ground")
+		return
+
+	print("8 keyboard and HUD checks passed: mode, neutral, boosted drive, reset and scene navigation.")
 	quit()
 
 

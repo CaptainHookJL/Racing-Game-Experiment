@@ -43,3 +43,23 @@ rotation_degrees = Vector3(0, 180, 0)
 [node name="RearRight" type="Node3D" parent="WheelVisuals"]
 
 [node name="Wheel" parent="WheelVisuals/RearRight" instance=ExtResource("3")]
+
+[node name="LeftHeadlight" type="SpotLight3D" parent="."]
+position = Vector3(-0.56, 0.17, -1.80)
+rotation_degrees = Vector3(-4.5, 2, 0)
+light_color = Color(0.80, 0.89, 1, 1)
+light_energy = 2.6
+spot_range = 38.0
+spot_attenuation = 1.1
+spot_angle = 24.0
+spot_angle_attenuation = 1.35
+
+[node name="RightHeadlight" type="SpotLight3D" parent="."]
+position = Vector3(0.56, 0.17, -1.80)
+rotation_degrees = Vector3(-4.5, -2, 0)
+light_color = Color(0.80, 0.89, 1, 1)
+light_energy = 2.6
+spot_range = 38.0
+spot_attenuation = 1.1
+spot_angle = 24.0
+spot_angle_attenuation = 1.35

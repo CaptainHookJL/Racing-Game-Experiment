@@ -8,10 +8,13 @@ godot --headless --path . --quit-after 20 &&
 godot --headless --path . --fixed-fps 60 --script res://tests/vehicle_smoke.gd &&
 godot --headless --path . --fixed-fps 60 --script res://tests/powertrain_smoke.gd &&
 godot --headless --path . --fixed-fps 60 --script res://tests/controls_smoke.gd &&
-godot --headless --path . --fixed-fps 60 --script res://tests/race_smoke.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/race_smoke.gd &&
+godot --headless --path . --fixed-fps 60 --script res://tests/district_smoke.gd
 ```
 
-In a graphical session, start the proving ground with `godot --path .`. Press T or controller Y to open the Development Circuit. Press it again to start the countdown or to retry. Escape or D-pad left returns to the proving ground. Use `godot --path . res://time_trial/time_trial.tscn` to open the event directly.
+In a graphical session, run `godot --path .` to start in Harbor. Follow the teal marker on the map to the Harbor Sprint beacon, slow below 11 km/h within 10 m, and press T or controller Y. Use the route paint, next gate and minimap to complete the sprint. Escape or D-pad left returns to free roam during or after the event. From free roam, Escape or D-pad left opens the proving ground for handling practice. Press H or D-pad up there to return to Harbor.
+
+To go directly to the original practice areas, start `godot --path . res://proving_ground.tscn` or `godot --path . res://time_trial/time_trial.tscn`.
 
 | Action | Keyboard | Xbox-layout controller |
 | --- | --- | --- |
@@ -24,7 +27,7 @@ In a graphical session, start the proving ground with `godot --path .`. Press T 
 | Switch transmission mode | M | View |
 | Recover vehicle | R | Start |
 
-The default profile drives the rear wheels. Append `-- --drive=fwd` or `-- --drive=awd` to select a tuning profile on the same development car. A valid lap has 95 seconds from the end of the countdown. Follow the road and highlighted gates in order. Recovery and extended time outside the course invalidate the run. Personal bests are stored per profile in `user://time_trial_records.cfg`.
+The default profile drives the rear wheels. Append `-- --drive=fwd` or `-- --drive=awd` to select a tuning profile on the same development car. Harbor Sprint has an 85-second time limit, and the proving-ground circuit has 95 seconds. Both start timing at GO. Recovery and extended time outside the course invalidate the run. Personal bests are stored per event and profile in `user://time_trial_records.cfg`.
 
 ## Asset source
 

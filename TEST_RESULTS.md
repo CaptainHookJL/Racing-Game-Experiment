@@ -22,3 +22,17 @@ The runtime race check completed all 16 gates through actual chassis steering, t
 | AWD | 59.538 s |
 
 Linux software rendering was exercised separately from the headless checks. Interactive handling evaluation, physical gamepad input, performance targets and native Windows and Android builds remain open.
+
+### Harbor district
+
+Linux software rendering displayed the district in free roam and during the active sprint, including the street lighting, route markings, checkpoint and minimap.
+
+The default suite now passes 71 checks, including 12 district checks and eight control and scene navigation checks. Headless editor import and startup directly into Harbor passed. The district street probe checked 3,144 road samples, three curb heights and all four boundaries with scenery loaded.
+
+The Harbor runtime test drove toward the beacon, checked rejection outside range and at excessive speed, staged the countdown, verified recovery and retry, then completed the 488.4 m sprint through all gates. It reloaded the saved best, returned to free roam at the end of the route, and physically stopped at the breakwater. All three profiles passed all 12 district checks.
+
+| Profile | Automated Harbor Sprint time |
+| --- | ---: |
+| RWD | 40.549 s |
+| FWD | 54.958 s |
+| AWD | 39.658 s |

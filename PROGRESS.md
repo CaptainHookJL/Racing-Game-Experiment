@@ -1,7 +1,9 @@
 # Progress
 
-The project is unfinished. Afterlight Run now has a Godot driving scene, a four-wheel chassis with configurable powertrain profiles, a proving ground with a skidpad and banked bump lane, and a timed development circuit. The event supports countdown, directional gates, invalidation, retries a live minimap, and saved personal bests. The Vesper has original exterior and wheel meshes with suspension and steering animation driven by the physics.
+The project is unfinished. The game now opens in Harbor, a waterfront freight district with an interconnected street grid, 16 intersections, a district map, warehouses, cranes and nighttime lighting. Harbor Sprint is a 488 m point-to-point event staged from a beacon. It has ten gates, a countdown, course guidance, invalidation, retry, and personal bests. Players can return to free roam from the finish or abandon an attempt.
 
-The circuit is 790 m long with 16 gates. Its road, markings and fixtures are development assets. The city, distinct vehicle fleet, garage and career remain outstanding. Windows and Android builds have yet to be generated or tested.
+The Vesper has original body and wheel meshes, wheel animation driven by physics, configurable drivetrain profiles and headlights. The proving ground is still accessible for the skidpad, banked bump lane and 790 m Development Circuit.
 
-Resume in the existing checkout. Run BUILD.md's checks, then use the first task in TASKS.md. Track release requirements in REQUIREMENTS.md.
+The district is development content. Traffic, adjacent districts, the full vehicle fleet, garages, career, and Windows and Android builds remain outstanding.
+
+Resume in the existing checkout. Run the checks in BUILD.md and use TASKS.md to continue. Track release requirements in REQUIREMENTS.md.

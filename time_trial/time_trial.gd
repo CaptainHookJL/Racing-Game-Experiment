@@ -5,11 +5,11 @@ const RaceSession = preload("res://races/race_session.gd")
 const Records = preload("res://time_trial/records.gd")
 const CourseMap = preload("res://time_trial/course_map.gd")
 
-const COURSE_ID := "development_circuit_v1"
-const TIME_LIMIT := 95.0
 const COURSE_EDGE_MARGIN := 2.5
 const OFF_COURSE_GRACE := 1.25
 
+@export var course_id := "development_circuit_v1"
+@export var time_limit_seconds := 95.0
 @export var records_path := "user://time_trial_records.cfg"
 
 var session := RaceSession.new()
@@ -25,7 +25,7 @@ var session := RaceSession.new()
 @onready var _route_map: CourseMap = $Overlay/MapPanel/CourseMap
 
 var _records: Records
-var _record_key := COURSE_ID
+var _record_key: String
 var _best_time := 0.0
 var _record_result := Records.Result.UNCHANGED
 var _start_requested := false
@@ -40,11 +40,12 @@ func _ready() -> void:
 	_gate_markers = route.get_gates()
 	for marker in _gate_markers:
 		gates.append(RaceGate.new(marker.global_transform, route.gate_width, 4.0))
-	_course_valid = session.configure(gates, 1, TIME_LIMIT)
+	_course_valid = session.configure(gates, 1, time_limit_seconds)
 	_route_map.configure(route)
 	_left_post.position.x = -route.gate_width * 0.5
 	_right_post.position.x = route.gate_width * 0.5
 	_records = Records.new(records_path)
+	_record_key = course_id
 	if car.drivetrain_spec == FRONT_DRIVE:
 		_record_key += "_fwd"
 	elif car.drivetrain_spec == ALL_WHEEL_DRIVE:
@@ -52,9 +53,13 @@ func _ready() -> void:
 	_best_time = _records.best_time(_record_key)
 
 	car.recovered.connect(_on_car_recovered)
+	_configure_initial_driving()
+	_update_trial_display()
+
+
+func _configure_initial_driving() -> void:
 	car.drive_enabled = false
 	car.recover_at(route.get_start_transform())
-	_update_trial_display()
 
 
 func start_trial() -> void:
@@ -125,7 +130,7 @@ func _update_trial_display() -> void:
 		_indicator.global_transform = gate_transform
 	_route_map.update_marker(car.global_transform, gate_transform, driving, session.next_gate_index == 0)
 	_best.text = "Personal best  " + (_time_text(_best_time) if _best_time > 0.0 else "—")
-	_timer.text = "%s   /   %s" % [_time_text(session.elapsed), _time_text(TIME_LIMIT)]
+	_timer.text = "%s   /   %s" % [_time_text(session.elapsed), _time_text(time_limit_seconds)]
 	if not _course_valid:
 		_status.text = "Course unavailable"
 		return

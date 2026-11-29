@@ -1,102 +1,11 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=4 format=3]
 
-[ext_resource type="PackedScene" path="res://proving_ground.tscn" id="1"]
-[ext_resource type="Script" path="res://time_trial/time_trial.gd" id="2"]
-[ext_resource type="PackedScene" path="res://world/development_circuit.tscn" id="3"]
-[ext_resource type="Script" path="res://time_trial/course_map.gd" id="4"]
-
-[sub_resource type="StandardMaterial3D" id="gate_material"]
-shading_mode = 0
-albedo_color = Color(0.3, 0.9, 0.83, 1)
-
-[sub_resource type="BoxMesh" id="gate_post"]
-material = SubResource("gate_material")
-size = Vector3(0.19, 2.55, 0.19)
-
-[sub_resource type="StyleBoxFlat" id="panel"]
-content_margin_left = 16.0
-content_margin_top = 12.0
-content_margin_right = 16.0
-content_margin_bottom = 12.0
-bg_color = Color(0.031, 0.055, 0.09, 0.91)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+[ext_resource type="PackedScene" path="res://time_trial/trial_view.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://world/development_circuit.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://world/proving_area.tscn" id="3"]
 
 [node name="TimeTrial" instance=ExtResource("1")]
-script = ExtResource("2")
 
-[node name="Course" parent="." index="9" instance=ExtResource("3")]
+[node name="Course" parent="." index="4" instance=ExtResource("2")]
 
-[node name="ActiveGate" type="Node3D" parent="." index="10"]
-visible = false
-
-[node name="LeftPost" type="MeshInstance3D" parent="ActiveGate"]
-position = Vector3(-5.5, 0.12, 0)
-mesh = SubResource("gate_post")
-
-[node name="RightPost" type="MeshInstance3D" parent="ActiveGate"]
-position = Vector3(5.5, 0.12, 0)
-mesh = SubResource("gate_post")
-
-[node name="GateName" type="Label3D" parent="ActiveGate"]
-position = Vector3(0, 1.9, 0)
-billboard = 1
-font_size = 72
-pixel_size = 0.006
-modulate = Color(0.65, 1, 0.94, 1)
-text = "CHECKPOINT"
-
-[node name="TrialPanel" type="PanelContainer" parent="Overlay" index="2"]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -302.0
-offset_top = 24.0
-offset_right = -24.0
-grow_horizontal = 0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("panel")
-
-[node name="Trial" type="VBoxContainer" parent="Overlay/TrialPanel"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 4
-
-[node name="Status" type="Label" parent="Overlay/TrialPanel/Trial"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.48, 0.94, 0.88, 1)
-theme_override_font_sizes/font_size = 19
-text = "Ready"
-
-[node name="Timer" type="Label" parent="Overlay/TrialPanel/Trial"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "00:00.000   /   01:35.000"
-
-[node name="Best" type="Label" parent="Overlay/TrialPanel/Trial"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 15
-text = "Personal best"
-
-[node name="MapPanel" type="PanelContainer" parent="Overlay" index="3"]
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -160.0
-offset_top = -264.0
-offset_right = -24.0
-offset_bottom = -24.0
-grow_horizontal = 0
-grow_vertical = 0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("panel")
-
-[node name="CourseMap" type="Control" parent="Overlay/MapPanel"]
-layout_mode = 2
-mouse_filter = 2
-script = ExtResource("4")
+[node name="ProvingArea" parent="." index="5" instance=ExtResource("3")]

@@ -1,5 +1,5 @@
 # Known issues and testing gaps
 
-- Driving feel across the three drivetrain profiles needs interactive tuning. Automated checks cover deterministic forces and course traversal.
-- Physical controller input and native Windows and Android builds remain unverified.
-- Development geometry and standalone event entry remain in use. Shipped city and vehicle assets are tracked in REQUIREMENTS.md.
+- Interactive driving feel across the three drivetrain profiles needs tuning. Automated checks cover deterministic forces and full course traversal.
+- Physical controller input, native Windows and Android builds, and target performance remain unverified.
+- Harbor has development scenery and no civilian traffic yet. Shipped city and vehicle content is tracked in REQUIREMENTS.md.

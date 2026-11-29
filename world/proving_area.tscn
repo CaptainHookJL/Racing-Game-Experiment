@@ -1,0 +1,51 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://fixtures/handling_fixtures.tscn" id="3"]
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0.12, 0.16, 0.24, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.65, 0.73, 0.94, 1)
+ambient_light_energy = 0.65
+
+[sub_resource type="BoxShape3D" id="floor_collision"]
+size = Vector3(180, 1, 420)
+
+[sub_resource type="StandardMaterial3D" id="asphalt"]
+albedo_color = Color(0.21, 0.24, 0.28, 1)
+
+[sub_resource type="BoxMesh" id="floor_mesh"]
+size = Vector3(180, 1, 420)
+material = SubResource("asphalt")
+
+[sub_resource type="BoxMesh" id="line_mesh"]
+size = Vector3(0.20, 0.012, 300)
+
+[node name="ProvingArea" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-52, -22, 0)
+shadow_enabled = true
+
+[node name="Surface" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.5, -100)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Surface"]
+shape = SubResource("floor_collision")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Surface"]
+mesh = SubResource("floor_mesh")
+
+[node name="LeftMarking" type="MeshInstance3D" parent="."]
+position = Vector3(-4, 0.005, -100)
+mesh = SubResource("line_mesh")
+
+[node name="RightMarking" type="MeshInstance3D" parent="."]
+position = Vector3(4, 0.005, -100)
+mesh = SubResource("line_mesh")
+
+[node name="HandlingFixtures" parent="." instance=ExtResource("3")]

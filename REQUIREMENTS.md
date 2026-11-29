@@ -7,9 +7,10 @@
 | PHY-02 | Tunable arcade handling, traction loss, weight transfer and physics-based drifting across distinct chassis | IN PROGRESS |
 | PHY-03 | FWD, RWD and AWD torque distribution, engine curves, gearbox, manual and automatic shifts, handbrake and nitrous | TESTED |
 | PHY-04 | Collision response, airborne behavior and recovery | IN PROGRESS |
-| WORLD-01 | At least 25 km of roads across downtown, residential, industrial, commercial and hillside districts | NOT STARTED |
-| WORLD-02 | Highways, tunnels, bridges, junctions, alleys, shortcuts, road markings, pavements, signs and decoration | NOT STARTED |
-| WORLD-03 | Discoverable events, garages, dealers, shops, streetlights, traffic lights and collision geometry | NOT STARTED |
+| WORLD-01 | At least 25 km of roads across downtown, residential, industrial, commercial and hillside districts | IN PROGRESS |
+| WORLD-02 | Highways, tunnels, bridges, junctions, alleys, shortcuts, road markings, pavements, signs and decoration | IN PROGRESS |
+| WORLD-03 | Discoverable events, garages, dealers, shops, streetlights, traffic lights and collision geometry | IN PROGRESS |
+| WORLD-05 | Harbor development district with connected streets, colliding structures and boundaries, nighttime street lighting and event entry | TESTED |
 | WORLD-04 | Streaming, culling and LOD at representative world density | NOT STARTED |
 | CAR-01 | 15 distinct original tuner vehicles with unique geometry and mechanical specs | NOT STARTED |
 | CAR-02 | Wheel and steering animation, lights, exhaust and vehicle-specific audio | IN PROGRESS |
@@ -18,6 +19,7 @@
 | GAR-03 | Engine, turbo, gearbox, differential, suspension, brakes, tyres, weight, nitrous and ECU upgrades with measured effects | NOT STARTED |
 | EVENT-01 | Circuit, sprint, drift, drag, tight circuit, rival, time trial and free roam | IN PROGRESS |
 | EVENT-03 | Development time trial with ordered checkpoints, countdown, timeout, course bounds, recovery invalidation and retry | TESTED |
+| EVENT-04 | Point-to-point Harbor Sprint entered from free roam, with countdown, ordered gates, course guidance, result and return to free roam | TESTED |
 | EVENT-02 | At least 40 distinct routes with rules, rewards and tested checkpoints | NOT STARTED |
 | AI-01 | Racing lines, corner braking, overtakes, avoidance, recovery, alternate routes, traffic response, nitrous and difficulty | NOT STARTED |
 | AI-02 | Civilian lanes, junctions and collision avoidance | NOT STARTED |
@@ -30,7 +32,7 @@
 | UI-01 | Menus, selection, garage, dealer, map, GPS, minimap, HUD, results, pause and loading | IN PROGRESS |
 | UI-02 | Functional keyboard, mouse, gamepad and touchscreen navigation | IN PROGRESS |
 | SAVE-01 | Versioned and corruption-resistant autosaves for career, money, cars, parts, unlocks, results, records, settings and mappings | IN PROGRESS |
-| SAVE-02 | Best valid circuit time per drivetrain profile, with slower and invalid runs preserving the record | TESTED |
+| SAVE-02 | Best valid time per event and drivetrain profile, with slower and invalid runs preserving the record | TESTED |
 | WIN-01 | Native Windows export, remapping, window mode, resolution, graphics and FPS settings | NOT STARTED |
 | AND-01 | Native landscape Android export, adjustable touch, tilt, external controllers, scaling and suspend/resume | NOT STARTED |
 | PERF-01 | Device-tested 60 FPS target, 30 FPS option and Android memory and thermal validation | NOT STARTED |

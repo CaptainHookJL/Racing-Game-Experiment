@@ -43,6 +43,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("trial_start"):
 		get_viewport().set_input_as_handled()
 		get_tree().change_scene_to_file("res://time_trial/time_trial.tscn")
+	elif event.is_action_pressed("district_enter"):
+		get_viewport().set_input_as_handled()
+		get_tree().change_scene_to_file("res://district/harbor.tscn")
 
 
 func _process(delta: float) -> void:
@@ -52,9 +55,15 @@ func _process(delta: float) -> void:
 		_camera_heading = backward.normalized()
 	var target := car.global_position + _camera_heading * 8.0 + Vector3.UP * 3.5
 	var camera_blend := 1.0 if _snap_camera else 1.0 - exp(-7.0 * delta)
-	camera.global_position = camera.global_position.lerp(target, camera_blend)
+	var view_point := car.global_position + Vector3.UP * 0.75
+	var proposed := camera.global_position.lerp(target, camera_blend)
+	var camera_ray := PhysicsRayQueryParameters3D.create(view_point, proposed, 1)
+	var obstruction := get_world_3d().direct_space_state.intersect_ray(camera_ray)
+	if not obstruction.is_empty():
+		proposed = view_point.lerp(obstruction.position, 0.94)
+	camera.global_position = proposed
 	_snap_camera = false
-	camera.look_at(car.global_position + Vector3.UP * 0.75)
+	camera.look_at(view_point)
 	var road_speed := Vector2(car.linear_velocity.x, car.linear_velocity.z).length()
 	speed.text = "%d km/h" % roundi(road_speed * 3.6)
 
@@ -89,4 +98,6 @@ func _on_vehicle_recovered(_position: Vector3) -> void:
 func _update_control_hints() -> void:
 	var uses_gamepad := not Input.get_connected_joypads().is_empty()
 	controls.text = GAMEPAD_CONTROLS if uses_gamepad else KEYBOARD_CONTROLS
-	controls.text += "\nY  Time trial" if uses_gamepad else "\nT  Time trial"
+	controls.text += (
+		"\nY  Time trial   D-pad up  Harbor" if uses_gamepad else "\nT  Time trial   H  Harbor"
+	)
