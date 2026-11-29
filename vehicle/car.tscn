@@ -1,0 +1,45 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://vehicle/car.gd" id="1"]
+
+[ext_resource type="Script" path="res://vehicle/wheel_visuals.gd" id="2"]
+[ext_resource type="PackedScene" path="res://vehicle/art/vesper_wheel.glb" id="3"]
+[ext_resource type="PackedScene" path="res://vehicle/art/vesper_coupe.glb" id="4"]
+
+[sub_resource type="BoxShape3D" id="chassis"]
+size = Vector3(1.72, 0.63, 3.65)
+
+[node name="Car" type="RigidBody3D"]
+collision_layer = 2
+collision_mask = 3
+mass = 1250.0
+can_sleep = false
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, -0.17, 0)
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("chassis")
+
+[node name="VesperCoupe" parent="." instance=ExtResource("4")]
+
+[node name="WheelVisuals" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="FrontLeft" type="Node3D" parent="WheelVisuals"]
+
+[node name="Wheel" parent="WheelVisuals/FrontLeft" instance=ExtResource("3")]
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="FrontRight" type="Node3D" parent="WheelVisuals"]
+
+[node name="Wheel" parent="WheelVisuals/FrontRight" instance=ExtResource("3")]
+
+[node name="RearLeft" type="Node3D" parent="WheelVisuals"]
+
+[node name="Wheel" parent="WheelVisuals/RearLeft" instance=ExtResource("3")]
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="RearRight" type="Node3D" parent="WheelVisuals"]
+
+[node name="Wheel" parent="WheelVisuals/RearRight" instance=ExtResource("3")]

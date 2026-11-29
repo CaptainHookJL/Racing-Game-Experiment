@@ -1,0 +1,92 @@
+extends Node3D
+
+const Car = preload("res://vehicle/car.gd")
+const FRONT_DRIVE = preload("res://vehicle/presets/front_drive.tres")
+const ALL_WHEEL_DRIVE = preload("res://vehicle/presets/all_wheel_drive.tres")
+const KEYBOARD_CONTROLS := (
+	"↑ Throttle   ↓ Brake / auto reverse   ← → Steer   Space Handbrake   F Nitrous\n"
+	+ "Q / E Manual shifts   M Transmission mode   R Reset"
+)
+const GAMEPAD_CONTROLS := (
+	"RT Throttle   LT Brake / auto reverse   Left stick Steer   A Handbrake   B Nitrous\n"
+	+ "LB / RB Manual shifts   View Transmission mode   Start Reset"
+)
+
+@onready var car: Car = $Car
+@onready var camera: Camera3D = $Camera3D
+@onready var speed: Label = $Overlay/Readout/Gauges/Speed
+@onready var engine: Label = $Overlay/Readout/Gauges/Engine
+@onready var tachometer: ProgressBar = $Overlay/Readout/Gauges/Tachometer
+@onready var nitrous: Label = $Overlay/Readout/Gauges/Nitrous
+@onready var controls: Label = $Overlay/ControlsPanel/Controls
+
+var _camera_heading := Vector3.BACK
+var _snap_camera := true
+
+
+func _enter_tree() -> void:
+	var options := OS.get_cmdline_user_args()
+	var test_car: Car = $Car
+	if "--drive=fwd" in options:
+		test_car.drivetrain_spec = FRONT_DRIVE
+	elif "--drive=awd" in options:
+		test_car.drivetrain_spec = ALL_WHEEL_DRIVE
+
+
+func _ready() -> void:
+	Input.joy_connection_changed.connect(_on_joy_connection_changed)
+	car.recovered.connect(_on_vehicle_recovered)
+	_update_control_hints()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("trial_start"):
+		get_viewport().set_input_as_handled()
+		get_tree().change_scene_to_file("res://time_trial/time_trial.tscn")
+
+
+func _process(delta: float) -> void:
+	var backward := car.global_basis.z
+	backward.y = 0.0
+	if backward.length_squared() > 0.04:
+		_camera_heading = backward.normalized()
+	var target := car.global_position + _camera_heading * 8.0 + Vector3.UP * 3.5
+	var camera_blend := 1.0 if _snap_camera else 1.0 - exp(-7.0 * delta)
+	camera.global_position = camera.global_position.lerp(target, camera_blend)
+	_snap_camera = false
+	camera.look_at(car.global_position + Vector3.UP * 0.75)
+	var road_speed := Vector2(car.linear_velocity.x, car.linear_velocity.z).length()
+	speed.text = "%d km/h" % roundi(road_speed * 3.6)
+
+	var powertrain := car.powertrain
+	var mode := "Auto" if powertrain.automatic else "Manual"
+	engine.text = "%s  ·  %s  ·  %d RPM" % [
+		mode, _gear_label(powertrain.gear), roundi(powertrain.engine_rpm),
+	]
+	tachometer.max_value = powertrain.spec.redline_rpm
+	tachometer.value = powertrain.engine_rpm
+	nitrous.text = "Nitrous  %d%%" % roundi(powertrain.nitrous_charge * 100.0)
+
+
+func _gear_label(gear: int) -> String:
+	match gear:
+		-1:
+			return "R"
+		0:
+			return "N"
+		_:
+			return str(gear)
+
+
+func _on_joy_connection_changed(_device: int, _connected: bool) -> void:
+	_update_control_hints()
+
+
+func _on_vehicle_recovered(_position: Vector3) -> void:
+	_snap_camera = true
+
+
+func _update_control_hints() -> void:
+	var uses_gamepad := not Input.get_connected_joypads().is_empty()
+	controls.text = GAMEPAD_CONTROLS if uses_gamepad else KEYBOARD_CONTROLS
+	controls.text += "\nY  Time trial" if uses_gamepad else "\nT  Time trial"

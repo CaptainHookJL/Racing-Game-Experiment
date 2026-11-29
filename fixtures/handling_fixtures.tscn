@@ -1,0 +1,55 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://fixtures/raised_lane.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="marking"]
+albedo_color = Color(0.92, 0.67, 0.27, 1)
+shading_mode = 0
+
+[sub_resource type="TorusMesh" id="skidpad_inner"]
+material = SubResource("marking")
+inner_radius = 15.94
+outer_radius = 16.06
+rings = 128
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="skidpad_outer"]
+material = SubResource("marking")
+inner_radius = 23.94
+outer_radius = 24.06
+rings = 128
+ring_segments = 6
+
+[node name="HandlingFixtures" type="Node3D"]
+
+[node name="Skidpad" type="Node3D" parent="."]
+position = Vector3(-52, 0, -124)
+
+[node name="InnerMarking" type="MeshInstance3D" parent="Skidpad"]
+position = Vector3(0, 0.012, 0)
+scale = Vector3(1, 0.1, 1)
+cast_shadow = 0
+mesh = SubResource("skidpad_inner")
+
+[node name="OuterMarking" type="MeshInstance3D" parent="Skidpad"]
+position = Vector3(0, 0.012, 0)
+scale = Vector3(1, 0.1, 1)
+cast_shadow = 0
+mesh = SubResource("skidpad_outer")
+
+[node name="SkidpadSign" type="Label3D" parent="Skidpad"]
+position = Vector3(0, 2.4, 27)
+pixel_size = 0.043
+billboard = 1
+text = "SKIDPAD"
+
+[node name="RaisedLane" type="StaticBody3D" parent="."]
+position = Vector3(37, 0, -18)
+collision_mask = 0
+script = ExtResource("1")
+
+[node name="LaneSign" type="Label3D" parent="RaisedLane"]
+position = Vector3(0, 2.4, 3)
+pixel_size = 0.043
+billboard = 1
+text = "BANK & BUMPS"

@@ -1,0 +1,17 @@
+# Afterlight Run
+
+A single-player, original 3D street racer set in a city after dark. The player buys an inexpensive tuner, discovers events in free roam, and reinvests winnings in cars and parts. Reputation opens districts, sponsorships, championships, and the final rivalry. After the finale the full city remains available.
+
+## City and events
+
+Connect the downtown grid to the commercial boulevard, residential streets, industrial waterfront, and hillside switchbacks. Grade-separated highways provide fast routes between districts. Tunnels, bridges, alleys, and alternate junction routes change the tradeoff between speed and risk. Garages, dealers, and performance shops serve as landmarks and interactive destinations.
+
+Plan at least 40 authored events over 25 km of roads. Circuit and tight circuit events rank finish order over multiple laps. Sprint and rival challenges rank finish order over point-to-point routes. Time trials use target times. Drift events score sustained controlled slides through route zones. Drag events reward shift timing over a fixed distance. Free roam allows discovery and independent driving.
+
+## Handling and garages
+
+Use distinct FWD compacts, RWD coupes and muscle cars, AWD tuners, and sports saloons in a fleet of at least 15 original models. Prioritize predictable grip limits, speed-sensitive steering, impact response, and measurable differences between vehicles. Garage purchases affect mechanical parameters or visible car parts. Preview each part, show its cost and effects, then persist purchases and installations.
+
+## Presentation and release
+
+Use neon against readable asphalt, landmarks, and road markings. Give cars distinct audio profiles that follow engine load and RPM. Support keyboard, mouse, controller, and landscape touch with scalable UI. Target eight hours of meaningful career play and validate both release builds on their target platforms.

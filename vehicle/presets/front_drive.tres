@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://vehicle/drivetrain_spec.gd" id="1"]
+
+[resource]
+resource_name = "Front-drive tuning profile"
+script = ExtResource("1")
+redline_rpm = 6800.0
+peak_torque = 183.0
+forward_ratios = PackedFloat32Array(3.54, 2.13, 1.41, 1.03, 0.80)
+final_drive = 4.10
+front_torque_fraction = 1.0
+limited_slip = 0.19
