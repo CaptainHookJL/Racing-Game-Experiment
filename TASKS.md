@@ -1,6 +1,6 @@
 # Outstanding work
 
-1. Extend the Harbor career with more authored events and a second chapter. Add a distinct race mode, new unlocks and more garage progression.
+1. Extend the career beyond Dockside Cup with a distinct race mode and a new garage unlock. Build the first expansion route toward an adjacent district.
 2. Expand the garage's visible parts, tuning and vehicle roster. Add vehicle resale and broader dealership options.
 3. Build adjacent districts and connect them with shortcuts, highways and unlocks. Expand the event roster and modes.
 4. Expand rival and traffic behaviour with more routes, difficulty levels, overtaking and recovery after severe collisions. Verify events in mixed traffic.

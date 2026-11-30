@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="PackedScene" path="res://time_trial/trial_view.tscn" id="1"]
 [ext_resource type="Script" path="res://district/harbor.gd" id="2"]
@@ -15,6 +15,19 @@
 
 [ext_resource type="Script" path="res://district/harbor_breakwater.gd" id="12"]
 [ext_resource type="Script" path="res://career/journal.gd" id="13"]
+
+[ext_resource type="Script" path="res://district/harbor_yard.gd" id="14"]
+
+[sub_resource type="StandardMaterial3D" id="yard_neon"]
+shading_mode = 0
+albedo_color = Color(0.98, 0.85, 0.51, 1)
+
+[sub_resource type="TorusMesh" id="yard_ring"]
+material = SubResource("yard_neon")
+inner_radius = 1.28
+outer_radius = 1.41
+rings = 32
+ring_segments = 8
 
 [sub_resource type="StandardMaterial3D" id="breakwater_neon"]
 shading_mode = 0
@@ -152,3 +165,23 @@ text = "BREAKWATER RUN"
 
 [node name="CareerJournal" type="CanvasLayer" parent="." index="17"]
 script = ExtResource("13")
+
+[node name="YardCourse" type="Node3D" parent="." index="18"]
+script = ExtResource("14")
+
+[node name="YardBeacon" type="Node3D" parent="." index="19"]
+position = Vector3(-140, 0, 176)
+visible = false
+
+[node name="Ring" type="MeshInstance3D" parent="YardBeacon"]
+position = Vector3(0, 0.12, 0)
+mesh = SubResource("yard_ring")
+
+[node name="Title" type="Label3D" parent="YardBeacon"]
+position = Vector3(0, 2.1, 0)
+billboard = 1
+modulate = Color(1, 0.88, 0.58, 1)
+font_size = 84
+outline_size = 14
+pixel_size = 0.008
+text = "YARD CIRCUIT"

@@ -11,6 +11,7 @@ var state := State.READY
 var countdown_remaining := 0.0
 var elapsed := 0.0
 var completed_laps := 0
+var lap_times: Array[float] = []
 var next_gate_index := 1
 var lap_count := 1
 var time_limit := 0.0
@@ -20,6 +21,7 @@ var _gates: Array[RaceGate] = []
 var _countdown_duration := 3.0
 var _previous_position := Vector3.ZERO
 var _start_position := Vector3.ZERO
+var _last_lap_crossing := 0.0
 
 
 func configure(
@@ -51,6 +53,8 @@ func reset() -> void:
 	countdown_remaining = 0.0
 	elapsed = 0.0
 	completed_laps = 0
+	lap_times.clear()
+	_last_lap_crossing = 0.0
 	next_gate_index = 1
 	failure_reason = ""
 	_previous_position = Vector3.ZERO
@@ -120,9 +124,12 @@ func _advance_run(delta: float, position: Vector3) -> void:
 		tick_budget = minf(delta, time_limit - elapsed)
 	if gate_fraction >= 0.0 and gate_fraction * delta <= tick_budget + TIME_EPSILON:
 		if next_gate_index == 0:
+			var crossing := elapsed + minf(gate_fraction * delta, tick_budget)
+			lap_times.append(crossing - _last_lap_crossing)
+			_last_lap_crossing = crossing
 			completed_laps += 1
 			if completed_laps == lap_count:
-				elapsed += minf(gate_fraction * delta, tick_budget)
+				elapsed = crossing
 				state = State.FINISHED
 				return
 		next_gate_index = (next_gate_index + 1) % _gates.size()

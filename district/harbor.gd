@@ -6,14 +6,13 @@ const GarageView = preload("res://garage/garage_view.gd")
 
 const Events = preload("res://career/harbor_events.gd")
 const CareerJournal = preload("res://career/journal.gd")
-const SPRINT_LIMIT := 85.0
-const BREAKWATER_LIMIT := 70.0
 
 const JOIN_RADIUS := 10.0
 const JOIN_SPEED := 3.0
 const ROAM_RECOVERY := Transform3D(Basis.IDENTITY, Vector3(-180.0, 0.85, 150.0))
 
 var in_event := false
+var event_id := ""
 var garage_open := false
 var career_open := false
 var is_duel := false
@@ -25,6 +24,8 @@ var rival_car: RigidBody3D:
 
 @onready var _sprint_course: Node3D = $Course
 @onready var _breakwater_course: Node3D = $BreakwaterCourse
+@onready var _yard_course: Node3D = $YardCourse
+@onready var _yard_beacon: Node3D = $YardBeacon
 @onready var _breakwater_beacon: Node3D = $BreakwaterBeacon
 @onready var _journal: CareerJournal = $CareerJournal
 @onready var _event_beacon: Node3D = $EventBeacon
@@ -33,6 +34,16 @@ var rival_car: RigidBody3D:
 @onready var _map_panel: PanelContainer = $Overlay/MapPanel
 @onready var _harbor_map: HarborMap = $Overlay/MapPanel/HarborMap
 @onready var _rival: HarborRival = $Rival
+@onready var _sites := {
+	Events.Site.FREIGHT: _event_beacon,
+	Events.Site.BREAKWATER: _breakwater_beacon,
+	Events.Site.YARD: _yard_beacon,
+}
+@onready var _courses := {
+	Events.Site.FREIGHT: _sprint_course,
+	Events.Site.BREAKWATER: _breakwater_course,
+	Events.Site.YARD: _yard_course,
+}
 
 var _departure := ROAM_RECOVERY
 var _rival_off_course_time := 0.0
@@ -101,31 +112,43 @@ func get_breakwater_distance() -> float:
 	return _marker_distance(_breakwater_beacon)
 
 
+func get_yard_distance() -> float:
+	return _marker_distance(_yard_beacon)
+
+
 func _marker_distance(marker: Node3D) -> float:
 	var offset := car.global_position - marker.global_position
 	return Vector2(offset.x, offset.z).length()
 
 
 func start_trial() -> void:
-	if not in_event and get_breakwater_distance() <= JOIN_RADIUS:
-		_start_event(false, true)
+	if in_event:
+		_start_event(event_id)
+	elif get_yard_distance() <= JOIN_RADIUS:
+		_start_event(Events.YARD_QUALIFIER)
+	elif get_breakwater_distance() <= JOIN_RADIUS:
+		_start_event(Events.BREAKWATER)
 	else:
-		_start_event(is_duel, in_event and course_id == Events.BREAKWATER)
+		_start_event(Events.SPRINT)
 
 
 func start_duel() -> void:
-	if not in_event or is_duel:
-		_start_event(true, false)
+	if in_event:
+		if is_duel:
+			_start_event(event_id)
+	elif get_yard_distance() <= JOIN_RADIUS:
+		_start_event(Events.DOCKSIDE_CUP)
+	else:
+		_start_event(Events.DUEL)
 
 
-func _start_event(duel: bool, breakwater: bool) -> void:
-	if _start_requested or garage_open or career_open:
+func _start_event(id: String) -> void:
+	if _start_requested or garage_open or career_open or not profile.is_event_unlocked(id):
 		return
-	if breakwater and not profile.is_event_unlocked(Events.BREAKWATER):
-		return
+	var rules: Dictionary = Events.RULES[id]
+	var marker: Node3D = _sites[rules.site]
 	if not in_event:
-		var distance := get_breakwater_distance() if breakwater else get_event_distance()
-		if distance > JOIN_RADIUS or car.linear_velocity.length() > JOIN_SPEED:
+		if _marker_distance(marker) > JOIN_RADIUS or car.linear_velocity.length() > JOIN_SPEED:
 			return
 		var forward := car.global_basis.z
 		forward.y = 0.0
@@ -134,23 +157,22 @@ func _start_event(duel: bool, breakwater: bool) -> void:
 			exit_basis = Basis.looking_at(-forward)
 		_departure = Transform3D(exit_basis, Vector3(car.position.x, 0.85, car.position.z))
 
-	var selected_course := _breakwater_course if breakwater else _sprint_course
-	if route != selected_course:
-		var selected_id := Events.BREAKWATER if breakwater else Events.SPRINT
-		_configure_course(selected_course, selected_id, BREAKWATER_LIMIT if breakwater else SPRINT_LIMIT)
+	session.reset()
+	_configure_course(_courses[rules.site], id, rules.seconds, rules.laps)
 	if not _course_valid:
 		return
 
-	if duel:
+	if rules.rival:
 		rival_session.reset()
-		rival_session.configure(_course_gates, 1, time_limit_seconds)
-		if _rival.prepare(route, route.get_start_transform()) == null:
+		rival_session.configure(_course_gates, rules.laps, time_limit_seconds)
+		if _rival.prepare(route, route.get_start_transform(), rules.laps > 1) == null:
 			return
 	_rival_off_course_time = 0.0
 	duel_result = ""
 	_reward_notice = ""
 	in_event = true
-	is_duel = duel
+	event_id = id
+	is_duel = rules.rival
 	super.start_trial()
 	_update_mode_ui()
 
@@ -163,11 +185,12 @@ func leave_trial() -> void:
 		var finish: Transform3D = route.get_course_transform(route.get_course_length())
 		recovery = finish.translated(Vector3.UP * 0.85 - finish.basis.z * 8.0)
 	in_event = false
+	event_id = ""
 	is_duel = false
 	duel_result = ""
 	session.reset()
-	if route != _sprint_course:
-		_configure_course(_sprint_course, Events.SPRINT, SPRINT_LIMIT)
+	if course_id != Events.SPRINT:
+		_configure_course(_sprint_course, Events.SPRINT, Events.RULES[Events.SPRINT].seconds)
 	rival_session.reset()
 	_rival.clear()
 	_start_requested = false
@@ -228,20 +251,24 @@ func _on_trial_finished() -> void:
 		outcome = Events.Outcome.LOST
 	elif duel_result == "Tied":
 		outcome = Events.Outcome.TIED
-	_record_event(Events.DUEL, outcome)
+	_record_event(event_id, outcome)
 
 
-func _record_event(event_id: String, outcome: Events.Outcome) -> void:
+func _record_event(id: String, outcome: Events.Outcome) -> void:
 	if profile_path.is_empty():
 		return
 	var previous_cash := profile.cash
 	var breakwater_was_open := profile.is_event_unlocked(Events.BREAKWATER)
-	if profile.record_event(event_id, outcome, session.elapsed) != GarageProfile.Result.OK:
+	if profile.record_event(id, outcome, session.elapsed) != GarageProfile.Result.OK:
 		_reward_notice = "Career result could not be saved"
 	elif profile.cash > previous_cash:
 		_reward_notice = "+$%d" % (profile.cash - previous_cash)
-		if event_id == Events.BREAKWATER:
-			_reward_notice += "  ·  Harbor chapter complete"
+		if id == Events.BREAKWATER:
+			_reward_notice += "  ·  Yard Qualifier unlocked"
+		elif id == Events.YARD_QUALIFIER:
+			_reward_notice += "  ·  Dockside Cup unlocked"
+		elif id == Events.DOCKSIDE_CUP:
+			_reward_notice += "  ·  Dockside chapter complete"
 		elif not breakwater_was_open and profile.is_event_unlocked(Events.BREAKWATER):
 			_reward_notice += "  ·  Breakwater Run unlocked"
 
@@ -283,10 +310,11 @@ func _update_mode_ui() -> void:
 	_event_beacon.visible = not in_event
 	_garage_beacon.visible = not in_event
 	_breakwater_beacon.visible = not in_event and profile.is_event_unlocked(Events.BREAKWATER)
+	_yard_beacon.visible = not in_event and profile.is_event_unlocked(Events.YARD_QUALIFIER)
 	_route_map.visible = in_event
 	_route_map.update_rival(Vector3.ZERO, false)
-	_sprint_course.set_guidance_visible(in_event and route == _sprint_course)
-	_breakwater_course.set_guidance_visible(in_event and route == _breakwater_course)
+	for course: Node3D in _courses.values():
+		course.set_guidance_visible(in_event and route == course)
 	_harbor_map.visible = not in_event
 	_map_panel.offset_top = -264.0 if in_event else -162.0
 	_update_control_hints()
@@ -295,21 +323,31 @@ func _update_mode_ui() -> void:
 func _update_trial_display() -> void:
 	if in_event:
 		super._update_trial_display()
-		if course_id == Events.BREAKWATER:
-			_best.text = "Breakwater Run\n" + _best.text
 		if is_duel:
 			_update_duel_display()
+		if session.lap_count > 1:
+			var lap := mini(session.completed_laps + 1, session.lap_count)
+			var lap_info := "%s  ·  Lap %d / %d" % [Events.NAMES[event_id], lap, session.lap_count]
+			if not session.lap_times.is_empty():
+				lap_info += "\nLast lap  " + _time_text(session.lap_times.back())
+			_best.text = lap_info + "\n" + _best.text
+		elif course_id == Events.BREAKWATER:
+			_best.text = "Breakwater Run\n" + _best.text
 		if not _reward_notice.is_empty():
 			_best.text += "\n" + _reward_notice
 		return
 
 	_indicator.hide()
 	var breakwater_open := profile.is_event_unlocked(Events.BREAKWATER)
+	var yard_open := profile.is_event_unlocked(Events.YARD_QUALIFIER)
 	_breakwater_beacon.visible = breakwater_open
-	_harbor_map.update_markers(
-		car.global_transform, _event_beacon.global_position, _garage_beacon.global_position,
-		_breakwater_beacon.global_position, breakwater_open
-	)
+	_yard_beacon.visible = yard_open
+	var markers := {_event_beacon.global_position: Color("#64f1d9")}
+	if breakwater_open:
+		markers[_breakwater_beacon.global_position] = Color("#bd9cff")
+	if yard_open:
+		markers[_yard_beacon.global_position] = Color("#f8d981")
+	_harbor_map.update_markers(car.global_transform, _garage_beacon.global_position, markers)
 	var garage_distance := get_garage_distance()
 	var at_speed := car.linear_velocity.length() > JOIN_SPEED
 	var uses_gamepad := not Input.get_connected_joypads().is_empty()
@@ -320,6 +358,18 @@ func _update_trial_display() -> void:
 			"D-pad right  Enter" if uses_gamepad else "B  Enter garage"
 		)
 		_best.text = "%s  ·  Harbor Sprint %d m" % [balance, roundi(get_event_distance())]
+		return
+	if get_yard_distance() <= JOIN_RADIUS:
+		_status.text = "Yard Circuit"
+		if not yard_open:
+			_timer.text = "Finish Breakwater Run"
+		elif at_speed:
+			_timer.text = "Slow down to join"
+		elif profile.is_event_unlocked(Events.DOCKSIDE_CUP):
+			_timer.text = "Y  Qualifier   X  Cup" if uses_gamepad else "T  Qualifier   G  Cup"
+		else:
+			_timer.text = "Y  Start qualifier" if uses_gamepad else "T  Start qualifier"
+		_best.text = balance
 		return
 	if get_breakwater_distance() <= JOIN_RADIUS:
 		_status.text = "Breakwater Run"
@@ -356,13 +406,17 @@ func _update_duel_display() -> void:
 	elif rival_session.state == RaceSession.State.RUNNING:
 		var next := rival_session.next_gate_index
 		var rank := "1st" if _player_leads() else "2nd"
-		var rival_target := "finish" if next == 0 else "gate %d" % next
+		var rival_target := "gate %d" % next
+		if next == 0:
+			rival_target = "finish" if rival_session.completed_laps + 1 == rival_session.lap_count else "lap line"
 		_best.text = "%s of 2 · Rival near %s" % [rank, rival_target]
 	else:
-		_best.text = "Harbor Duel"
+		_best.text = Events.NAMES[event_id]
 
 
 func _player_leads() -> bool:
+	if session.completed_laps != rival_session.completed_laps:
+		return session.completed_laps > rival_session.completed_laps
 	var player_gate := session.next_gate_index if session.next_gate_index != 0 else _course_gates.size()
 	var rival_gate := rival_session.next_gate_index if rival_session.next_gate_index != 0 else _course_gates.size()
 	if player_gate != rival_gate:

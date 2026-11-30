@@ -18,7 +18,7 @@ The vehicle catalog supplies the factory body, mass, centre of mass and drivetra
 
 The Harbor event catalog defines the chapter, unlock prerequisites and first rewards. A completed result updates the history and credits any first reward in the same profile transaction. The chapter derives its milestones from the reward ledger, so existing saves retain credit. Event history is an optional field in profile v2, and the loader defaults it to empty for older saves. The last 24 timed finishes preserve the event, result, car and elapsed milliseconds.
 
-The Sprint and Breakwater Run use the same route builder, gate session and race HUD. Each route defines its own centreline, gates, entry beacon and records key. Harbor switches the route at staging and restores its Sprint selection on return to free roam.
+Sprint, Breakwater and the Yard Circuit share the route builder, ordered gate session and race HUD. The event catalog supplies the location, lap count, time limit and whether a physical rival enters. Each course defines a centreline, gates and entry beacon. A closed course wraps station queries. Rival steering continues across the finish line until the configured lap count is complete. RaceSession interpolates each lap split at the same directional gate crossing used for the result. Solo results retain separate records keys. Harbor switches the route at staging and restores its Sprint selection on return to free roam.
 
 Future race rules can share ordered route data with traffic and GPS. Keep road topology, streaming, save serialization and device input separate from event and chassis logic. Progression should commit results and rewards through the economy layer.
 

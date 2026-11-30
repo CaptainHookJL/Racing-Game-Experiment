@@ -86,3 +86,16 @@ Both finish times were written to their own record keys. The second run kept the
 Godot 4.7.2 on Linux passed 145 checks, including 14 career checks. The career fixture verified existing v2 files load with empty history and no rewrite, a Duel loss keeps Breakwater locked, and a Duel win unlocks it after Sprint. Controller-independent keyboard input opened the journal, paused driving, and returned to free roam.
 
 The runtime driver completed all eight Breakwater gates in 29.450 s. Its personal best, result, and $900 first reward survived a profile reload. A repeat finish added history with no extra payment, and the ledger retained the latest 24 finishes. The existing Sprint and Duel physics smoke tests also verified that their completed results reached the history. A Linux OpenGL Compatibility window rendered the journal and its milestone and history rows with a sample profile.
+
+### Dockside Cup chapter
+
+Godot 4.7.2 on Linux passed 160 default checks, including 15 Yard checks. Locked entry and payout checks preserved the existing profile. Completing Breakwater opened Yard Qualifier, while a Cup award and entry remained locked until the Qualifier's final crossing.
+
+The Vesper completed the 459.412 m circuit twice in 75.243 s. The interpolated 38.063 s and 37.180 s splits summed to the official time. The lap HUD advanced after the first crossing without a reward or personal best. The second crossing awarded $650 once and unlocked the Cup.
+
+| Dockside Cup test | Player | Rival | Saved outcome |
+| --- | ---: | ---: | --- |
+| Rival finishes before the Vesper | 104.260 s | 91.178 s | Loss with no payout |
+| Player takes both laps on retry | 77.114 s | Still running at player finish | Win with $1,200 first payout |
+
+The winning run had zero chassis contacts. Both outcomes survived profile reload, and the Qualifier record stayed separate. A later valid Cup win preserved the balance. Real OpenGL Compatibility rendering showed the lap counter and position during an active Cup. The chapter journal layout and scrolling were also exercised in a rendered window. Native Windows and Android validation remains open.

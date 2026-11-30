@@ -16,6 +16,7 @@ const CORNER_SPEED := 8.6
 var car: Car
 
 var _course: Node3D
+var _closed := false
 var _length := 0.0
 var _step := ROUTE_SPACING
 var _path := PackedVector3Array()
@@ -27,9 +28,10 @@ func _ready() -> void:
 	set_physics_process(false)
 
 
-func prepare(course: Node3D, start_transform: Transform3D) -> RigidBody3D:
+func prepare(course: Node3D, start_transform: Transform3D, closed: bool = false) -> RigidBody3D:
 	clear()
 	_course = course
+	_closed = closed
 	_length = _course.get_course_length()
 	if _length <= 0.0:
 		clear()
@@ -41,7 +43,7 @@ func prepare(course: Node3D, start_transform: Transform3D) -> RigidBody3D:
 		_path.append(Vector3(frame.origin.x, 0.0, frame.origin.z))
 
 	_lane_offset = START_OFFSET
-	_station = 0.0
+	_station = _course.get_course_station(start_transform.origin) if _closed else 0.0
 	car = Lantern.instantiate() as Car
 	car.name = "RivalLantern"
 	car.player_controlled = false
@@ -67,6 +69,8 @@ func set_racing(enabled: bool) -> void:
 func clear() -> void:
 	set_racing(false)
 	if is_instance_valid(car):
+		car.collision_layer = 0
+		car.collision_mask = 0
 		car.hide()
 		car.queue_free()
 		car = null
@@ -93,9 +97,10 @@ func _physics_process(delta: float) -> void:
 
 	var lookahead := clampf(5.6 + speed * 0.34, 5.6, 11.0)
 	var aim_distance := _station + lookahead
-	var target_frame: Transform3D = _course.get_course_transform(aim_distance)
+	var target_frame := _course_frame(aim_distance)
 	var target := target_frame.origin + target_frame.basis.x * _lane_offset
-	target -= target_frame.basis.z * maxf(0.0, aim_distance - _length)
+	if not _closed:
+		target -= target_frame.basis.z * maxf(0.0, aim_distance - _length)
 	var to_target := target - rear
 	to_target.y = 0.0
 	var aim := to_target.normalized()
@@ -117,13 +122,16 @@ func _physics_process(delta: float) -> void:
 func _closest_station(position: Vector3) -> float:
 	var ground_position := Vector3(position.x, 0.0, position.z)
 	var nearby := floori(_station / _step)
-	var first := maxi(0, nearby - 5)
-	var end := mini(_path.size() - 1, nearby + 10)
+	var segment_count := _path.size() - 1
+	var first := nearby - 5 if _closed else maxi(0, nearby - 5)
+	var end := nearby + 10 if _closed else mini(segment_count, nearby + 10)
 	var best := INF
 	var result := _station
 	for index in range(first, end):
-		var a := _path[index]
-		var segment := _path[index + 1] - a
+		# Keep the station unwrapped so a seam crossing preserves progress.
+		var path_index := posmod(index, segment_count) if _closed else index
+		var a := _path[path_index]
+		var segment := _path[path_index + 1] - a
 		var fraction := clampf((ground_position - a).dot(segment) / segment.length_squared(), 0, 1)
 		var distance := ground_position.distance_squared_to(a + fraction * segment)
 		if distance < best:
@@ -132,13 +140,18 @@ func _closest_station(position: Vector3) -> float:
 	return result
 
 
+func _course_frame(station: float) -> Transform3D:
+	var distance := fposmod(station, _length) if _closed else station
+	return _course.get_course_transform(distance)
+
+
 func _route_speed(position: Vector3) -> float:
-	var here: Transform3D = _course.get_course_transform(_station - 1.5)
-	var ahead: Transform3D = _course.get_course_transform(_station + 15.0)
+	var here := _course_frame(_station - 1.5)
+	var ahead := _course_frame(_station + 15.0)
 	var bend := here.basis.z.angle_to(ahead.basis.z)
 	var corner_speed := minf(cruise_speed, CORNER_SPEED)
 	var target := lerpf(cruise_speed, corner_speed, clampf(bend / 1.15, 0.0, 1.0))
-	if _station > _length - 12.0:
+	if not _closed and _station > _length - 12.0:
 		var finish: Transform3D = _course.get_course_transform(_length)
 		var remaining := 7.0 + (position - finish.origin).dot(finish.basis.z)
 		target = minf(target, sqrt(2.0 * 4.0 * maxf(0.0, remaining)))

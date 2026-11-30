@@ -1,31 +1,66 @@
 extends RefCounted
-## The Harbor chapter. A paid result also records a completed milestone.
+## Harbor's event rules and career milestones.
 
 const SPRINT := "harbor_sprint_v1"
 const DUEL := "harbor_duel_v1"
 const BREAKWATER := "breakwater_run_v1"
-const ORDER := [SPRINT, DUEL, BREAKWATER]
-const REWARDS := {SPRINT: 500, DUEL: 750, BREAKWATER: 900}
-const NAMES := {SPRINT: "Harbor Sprint", DUEL: "Harbor Duel", BREAKWATER: "Breakwater Run"}
+const YARD_QUALIFIER := "yard_qualifier_v1"
+const DOCKSIDE_CUP := "dockside_cup_v1"
+
+enum Site { FREIGHT, BREAKWATER, YARD }
+enum Outcome { FINISHED, WON, LOST, TIED }
+
+const ORDER := [SPRINT, DUEL, BREAKWATER, YARD_QUALIFIER, DOCKSIDE_CUP]
+const CHAPTERS := [
+	{"name": "Harbor opening", "events": [SPRINT, DUEL, BREAKWATER]},
+	{"name": "Dockside Cup", "events": [YARD_QUALIFIER, DOCKSIDE_CUP]},
+]
+const REWARDS := {SPRINT: 500, DUEL: 750, BREAKWATER: 900, YARD_QUALIFIER: 650, DOCKSIDE_CUP: 1200}
+const NAMES := {
+	SPRINT: "Harbor Sprint", DUEL: "Harbor Duel", BREAKWATER: "Breakwater Run",
+	YARD_QUALIFIER: "Yard Qualifier", DOCKSIDE_CUP: "Dockside Cup",
+}
 const CONDITIONS := {
 	SPRINT: "Finish the solo sprint",
 	DUEL: "Win the head-to-head race",
-	BREAKWATER: "Finish at the purple northern quay event",
+	BREAKWATER: "Finish at the violet northern quay event",
+	YARD_QUALIFIER: "Finish two laps at the gold yard beacon",
+	DOCKSIDE_CUP: "Beat the rival over two laps",
 }
-
-enum Outcome { FINISHED, WON, LOST, TIED }
+const PREREQUISITES := {
+	BREAKWATER: [SPRINT, DUEL],
+	YARD_QUALIFIER: [BREAKWATER],
+	DOCKSIDE_CUP: [YARD_QUALIFIER],
+}
+const UNLOCK_HINTS := {
+	BREAKWATER: "Locked until a Sprint finish and a Duel win",
+	YARD_QUALIFIER: "Locked until you finish Breakwater Run",
+	DOCKSIDE_CUP: "Locked until you finish Yard Qualifier",
+}
+const RULES := {
+	SPRINT: {"site": Site.FREIGHT, "laps": 1, "seconds": 85.0, "rival": false},
+	DUEL: {"site": Site.FREIGHT, "laps": 1, "seconds": 85.0, "rival": true},
+	BREAKWATER: {"site": Site.BREAKWATER, "laps": 1, "seconds": 70.0, "rival": false},
+	YARD_QUALIFIER: {"site": Site.YARD, "laps": 2, "seconds": 115.0, "rival": false},
+	DOCKSIDE_CUP: {"site": Site.YARD, "laps": 2, "seconds": 130.0, "rival": true},
+}
 
 
 static func is_unlocked(event_id: String, rewards: Array) -> bool:
-	if event_id == BREAKWATER:
-		return rewards.has(SPRINT) and rewards.has(DUEL)
-	return REWARDS.has(event_id)
+	if not RULES.has(event_id):
+		return false
+	for prerequisite: String in PREREQUISITES.get(event_id, []):
+		if not rewards.has(prerequisite):
+			return false
+	return true
 
 
 static func valid_outcome(event_id: String, outcome: int) -> bool:
-	if event_id == DUEL:
+	if not RULES.has(event_id):
+		return false
+	if RULES[event_id]["rival"]:
 		return outcome in [Outcome.WON, Outcome.LOST, Outcome.TIED]
-	return REWARDS.has(event_id) and outcome == Outcome.FINISHED
+	return outcome == Outcome.FINISHED
 
 
 static func earns_reward(outcome: int) -> bool:

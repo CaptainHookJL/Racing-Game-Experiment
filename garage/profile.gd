@@ -455,10 +455,10 @@ static func _has_valid_rewards(rewarded: Variant) -> bool:
 		return false
 	var seen := {}
 	for event_id: Variant in rewarded:
-		if not event_id is String or not EVENT_REWARDS.has(event_id) or seen.has(event_id):
+		if not event_id is String or not Events.is_unlocked(event_id, rewarded) or seen.has(event_id):
 			return false
 		seen[event_id] = true
-	return not rewarded.has(Events.BREAKWATER) or Events.is_unlocked(Events.BREAKWATER, rewarded)
+	return true
 
 
 static func _meets_unlock(vehicle: Dictionary, rewards: Array) -> bool:

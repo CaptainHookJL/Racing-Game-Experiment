@@ -39,13 +39,14 @@ func _ready() -> void:
 	super._ready()
 	_records = Records.new(records_path)
 	_configure_course(route, course_id, time_limit_seconds)
+	_refresh_record_key()
 
 	car.recovered.connect(_on_car_recovered)
 	_configure_initial_driving()
 	_update_trial_display()
 
 
-func _configure_course(selected_route: Node3D, id: String, limit: float) -> void:
+func _configure_course(selected_route: Node3D, id: String, limit: float, laps: int = 1) -> void:
 	route = selected_route
 	course_id = id
 	time_limit_seconds = limit
@@ -53,11 +54,10 @@ func _configure_course(selected_route: Node3D, id: String, limit: float) -> void
 	_gate_markers = route.get_gates()
 	for marker in _gate_markers:
 		_course_gates.append(RaceGate.new(marker.global_transform, route.gate_width, 4.0))
-	_course_valid = session.configure(_course_gates, 1, time_limit_seconds)
+	_course_valid = session.configure(_course_gates, laps, time_limit_seconds)
 	_route_map.configure(route)
 	_left_post.position.x = -route.gate_width * 0.5
 	_right_post.position.x = route.gate_width * 0.5
-	_refresh_record_key()
 
 
 func _refresh_record_key() -> void:
@@ -165,10 +165,13 @@ func _update_trial_display() -> void:
 			_status.text = "Starting in %d" % ceili(session.countdown_remaining)
 		RaceSession.State.RUNNING:
 			var index := session.next_gate_index
-			_gate_name.text = "FINISH" if index == 0 else "CHECKPOINT %d" % index
-			_status.text = "Finish ahead" if index == 0 else "Checkpoint %d of %d" % [
-				index, _gate_markers.size() - 1,
-			]
+			if index == 0:
+				var final_lap := session.completed_laps + 1 == session.lap_count
+				_gate_name.text = "FINISH" if final_lap else "LAP LINE"
+				_status.text = "Finish ahead" if final_lap else "Next lap ahead"
+			else:
+				_gate_name.text = "CHECKPOINT %d" % index
+				_status.text = "Checkpoint %d of %d" % [index, _gate_markers.size() - 1]
 			if _off_course_time > 0.0:
 				_status.text = "Return to the course"
 		RaceSession.State.FINISHED:
