@@ -30,6 +30,7 @@ class Wheel:
 	var longitudinal_speed := 0.0
 	var lateral_speed := 0.0
 	var load := 0.0
+	var slip_speed := 0.0
 	var omega := 0.0
 	var suspension_length := REST_LENGTH + TRAVEL
 	var steer := 0.0
@@ -139,6 +140,10 @@ func wheel_pose(index: int) -> Transform3D:
 	return Transform3D(wheel_basis, hub)
 
 
+func wheel_slip_speed(index: int) -> float:
+	return _wheels[index].slip_speed
+
+
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	if player_controlled:
 		_read_input()
@@ -152,6 +157,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		shift_request = 0
 		for wheel in _wheels:
 			wheel.omega = 0.0
+			wheel.slip_speed = 0.0
 			wheel.spin = 0.0
 			wheel.steer = 0.0
 			wheel.suspension_length = REST_LENGTH + TRAVEL
@@ -236,6 +242,7 @@ func _sample_contact(
 	state: PhysicsDirectBodyState3D, wheel: Wheel, mount: Vector3, steering_angle: float
 ) -> void:
 	wheel.load = 0.0
+	wheel.slip_speed = 0.0
 	wheel.suspension_length = REST_LENGTH + TRAVEL
 	wheel.steer = steering_angle
 	var up := state.transform.basis.y
@@ -294,6 +301,7 @@ func _apply_wheel(
 		return
 
 	var slip := wheel.omega * RADIUS - wheel.longitudinal_speed
+	wheel.slip_speed = Vector2(slip, wheel.lateral_speed).length()
 	# Implicit wheel response prevents a stiff tyre from reversing wheel
 	# rotation every physics tick. Saturation shares grip across both axes.
 	var contact_response := 1.0 + LONGITUDINAL_STIFFNESS * RADIUS * RADIUS * rotor_step

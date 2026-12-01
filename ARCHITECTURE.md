@@ -20,6 +20,10 @@ The Harbor event catalog defines the chapter, unlock prerequisites and first rew
 
 Sprint, Breakwater and the Yard Circuit share the route builder, ordered gate session and race HUD. The event catalog supplies the location, lap count, time limit and whether a physical rival enters. Each course defines a centreline, gates and entry beacon. A closed course wraps station queries. Rival steering continues across the finish line until the configured lap count is complete. RaceSession interpolates each lap split at the same directional gate crossing used for the result. Solo results retain separate records keys. Harbor switches the route at staging and restores its Sprint selection on return to free roam.
 
+Neon Drift shares the directional gates and off-course rules. DriftScore measures the angle between the chassis and its horizontal velocity and requires three loaded tyres, speed, and new forward route distance. A qualifying slide must hold for 0.30 s and 2.4 m. Points stay pending until an ordered bank gate. A spin, collision or leaving the corridor clears pending points. Reversing along already travelled distance cannot add points. A completed run saves its score and result without entering the timed records file. The profile keeps a best score per car.
+
+Rear-tyre smoke uses the physical contact slip on each wheel. It allocates two small world-space CPU particle emitters for the player chassis and has no effect on grip or scoring.
+
 Future race rules can share ordered route data with traffic and GPS. Keep road topology, streaming, save serialization and device input separate from event and chassis logic. Progression should commit results and rewards through the economy layer.
 
 Use Blender-authored glTF assets, budget material variations and mesh LODs per district, and profile representative scenes before increasing density. Keep device-specific input, rendering presets, and lifecycle behavior outside event and vehicle logic. Windows and Android exports require matching Godot templates. Android also requires a supported SDK and physical device or emulator validation.

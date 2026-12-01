@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="PackedScene" path="res://time_trial/trial_view.tscn" id="1"]
 [ext_resource type="Script" path="res://district/harbor.gd" id="2"]
@@ -17,6 +17,19 @@
 [ext_resource type="Script" path="res://career/journal.gd" id="13"]
 
 [ext_resource type="Script" path="res://district/harbor_yard.gd" id="14"]
+
+[ext_resource type="Script" path="res://district/harbor_drift.gd" id="15"]
+
+[sub_resource type="StandardMaterial3D" id="drift_neon"]
+shading_mode = 0
+albedo_color = Color(0.96, 0.55, 0.78, 1)
+
+[sub_resource type="TorusMesh" id="drift_ring"]
+material = SubResource("drift_neon")
+inner_radius = 1.28
+outer_radius = 1.41
+rings = 32
+ring_segments = 8
 
 [sub_resource type="StandardMaterial3D" id="yard_neon"]
 shading_mode = 0
@@ -185,3 +198,23 @@ font_size = 84
 outline_size = 14
 pixel_size = 0.008
 text = "YARD CIRCUIT"
+
+[node name="DriftCourse" type="Node3D" parent="." index="20"]
+script = ExtResource("15")
+
+[node name="DriftBeacon" type="Node3D" parent="." index="21"]
+position = Vector3(-176, 0, 20)
+visible = false
+
+[node name="Ring" type="MeshInstance3D" parent="DriftBeacon"]
+position = Vector3(0, 0.12, 0)
+mesh = SubResource("drift_ring")
+
+[node name="Title" type="Label3D" parent="DriftBeacon"]
+position = Vector3(0, 2.1, 0)
+billboard = 1
+modulate = Color(1, 0.68, 0.87, 1)
+font_size = 84
+outline_size = 14
+pixel_size = 0.008
+text = "NEON DRIFT"

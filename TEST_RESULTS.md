@@ -99,3 +99,14 @@ The Vesper completed the 459.412 m circuit twice in 75.243 s. The interpolated 3
 | Player takes both laps on retry | 77.114 s | Still running at player finish | Win with $1,200 first payout |
 
 The winning run had zero chassis contacts. Both outcomes survived profile reload, and the Qualifier record stayed separate. A later valid Cup win preserved the balance. Real OpenGL Compatibility rendering showed the lap counter and position during an active Cup. The chapter journal layout and scrolling were also exercised in a rendered window. Native Windows and Android validation remains open.
+
+### Neon Drift
+
+Godot 4.7.2 on Linux passed 179 default checks, including 19 Drift checks. The baked route measured 384.694 m, with all 1,158 centre and offset road samples clear. The scorer tests exercised ordinary grip, low speed, insufficient wheel contact, brief slip, reverse and repeated distance, banking, spins and discontinuities. The event refused a scoreless reward and a qualifying result below 115 points.
+
+| Physical Vesper run | Finish | Banked score | Result |
+| --- | ---: | ---: | --- |
+| Grip driving | 31.868 s | 0 | Target missed |
+| Three handbrake entries | 31.140 s | 142 | Qualified |
+
+The qualifying run banked 46, 49 and 47 points and preserved a 0.75 m maximum centerline deviation. Its $1,250 reward and best score reloaded, and no timed record was created. A separate barrier contact removed 45.7 pending points before a bank gate and left the saved profile unchanged after exit. Linux OpenGL Compatibility rendered the live slip HUD and rear tyre smoke on a physical slide. Native platform performance and touch input remain open.

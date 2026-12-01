@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://vehicle/car.gd" id="1"]
 
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://vehicle/art/vesper_coupe.glb" id="4"]
 
 [ext_resource type="Script" path="res://vehicle/body_visual.gd" id="5"]
+[ext_resource type="PackedScene" path="res://vehicle/tyre_smoke.tscn" id="6"]
 
 [sub_resource type="BoxShape3D" id="chassis"]
 size = Vector3(1.72, 0.63, 3.65)
@@ -74,3 +75,5 @@ position = Vector3(0, -0.25, 0)
 light_energy = 2.4
 omni_range = 2.6
 omni_attenuation = 0.65
+
+[node name="TyreSmoke" parent="." instance=ExtResource("6")]

@@ -6,6 +6,8 @@ const GarageView = preload("res://garage/garage_view.gd")
 
 const Events = preload("res://career/harbor_events.gd")
 const CareerJournal = preload("res://career/journal.gd")
+const DriftScore = preload("res://races/drift_score.gd")
+const DRIFT_BANK_GATES := [0, 2, 4, 6]
 
 const JOIN_RADIUS := 10.0
 const JOIN_SPEED := 3.0
@@ -16,6 +18,8 @@ var event_id := ""
 var garage_open := false
 var career_open := false
 var is_duel := false
+var drift := DriftScore.new()
+var drift_result := ""
 var duel_result := ""
 var rival_session := RaceSession.new()
 var rival_car: RigidBody3D:
@@ -24,6 +28,8 @@ var rival_car: RigidBody3D:
 
 @onready var _sprint_course: Node3D = $Course
 @onready var _breakwater_course: Node3D = $BreakwaterCourse
+@onready var _drift_course: Node3D = $DriftCourse
+@onready var _drift_beacon: Node3D = $DriftBeacon
 @onready var _yard_course: Node3D = $YardCourse
 @onready var _yard_beacon: Node3D = $YardBeacon
 @onready var _breakwater_beacon: Node3D = $BreakwaterBeacon
@@ -38,11 +44,13 @@ var rival_car: RigidBody3D:
 	Events.Site.FREIGHT: _event_beacon,
 	Events.Site.BREAKWATER: _breakwater_beacon,
 	Events.Site.YARD: _yard_beacon,
+	Events.Site.DRIFT: _drift_beacon,
 }
 @onready var _courses := {
 	Events.Site.FREIGHT: _sprint_course,
 	Events.Site.BREAKWATER: _breakwater_course,
 	Events.Site.YARD: _yard_course,
+	Events.Site.DRIFT: _drift_course,
 }
 
 var _departure := ROAM_RECOVERY
@@ -54,6 +62,9 @@ func _ready() -> void:
 	super._ready()
 	_garage_view.close_requested.connect(close_garage)
 	_journal.close_requested.connect(close_career)
+	car.max_contacts_reported = maxi(4, car.max_contacts_reported)
+	car.contact_monitor = true
+	car.body_entered.connect(_on_drift_contact)
 
 
 func _exit_tree() -> void:
@@ -116,6 +127,10 @@ func get_yard_distance() -> float:
 	return _marker_distance(_yard_beacon)
 
 
+func get_drift_distance() -> float:
+	return _marker_distance(_drift_beacon)
+
+
 func _marker_distance(marker: Node3D) -> float:
 	var offset := car.global_position - marker.global_position
 	return Vector2(offset.x, offset.z).length()
@@ -124,6 +139,8 @@ func _marker_distance(marker: Node3D) -> float:
 func start_trial() -> void:
 	if in_event:
 		_start_event(event_id)
+	elif get_drift_distance() <= JOIN_RADIUS:
+		_start_event(Events.DRIFT)
 	elif get_yard_distance() <= JOIN_RADIUS:
 		_start_event(Events.YARD_QUALIFIER)
 	elif get_breakwater_distance() <= JOIN_RADIUS:
@@ -170,6 +187,8 @@ func _start_event(id: String) -> void:
 	_rival_off_course_time = 0.0
 	duel_result = ""
 	_reward_notice = ""
+	drift.reset()
+	drift_result = ""
 	in_event = true
 	event_id = id
 	is_duel = rules.rival
@@ -186,6 +205,8 @@ func leave_trial() -> void:
 		recovery = finish.translated(Vector3.UP * 0.85 - finish.basis.z * 8.0)
 	in_event = false
 	event_id = ""
+	drift.reset()
+	drift_result = ""
 	is_duel = false
 	duel_result = ""
 	session.reset()
@@ -205,6 +226,8 @@ func _on_car_recovered(position: Vector3) -> void:
 		return
 	var starting := _start_requested
 	super._on_car_recovered(position)
+	if event_id == Events.DRIFT and not starting:
+		drift.penalize()
 	if not is_duel:
 		return
 	if starting:
@@ -216,6 +239,8 @@ func _on_car_recovered(position: Vector3) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if event_id == Events.DRIFT and session.state == RaceSession.State.RUNNING:
+		_score_drift(delta)
 	if is_duel and rival_car != null:
 		rival_session.step(delta, rival_car.global_position)
 		if rival_session.state == RaceSession.State.RUNNING:
@@ -234,7 +259,38 @@ func _physics_process(delta: float) -> void:
 		_rival.set_racing(session.is_active() and rival_session.state == RaceSession.State.RUNNING)
 
 
+func _score_drift(delta: float) -> void:
+	var forward := -car.global_basis.z
+	forward.y = 0.0
+	forward = forward.normalized()
+	var right := forward.cross(Vector3.UP)
+	var velocity := car.linear_velocity
+	var eligible := (
+		car.global_basis.y.y >= 0.75 and car.get_contact_count() == 0
+		and not _outside_course_limits(car.global_position)
+	)
+	drift.step(
+		delta, velocity.dot(forward), velocity.dot(right), car.grounded_wheels,
+		route.get_course_station(car.global_position), eligible
+	)
+
+
+func _on_drift_contact(_body: Node) -> void:
+	if event_id == Events.DRIFT and session.state == RaceSession.State.RUNNING:
+		drift.penalize()
+
+
+func _on_checkpoint_crossed(index: int) -> void:
+	if event_id == Events.DRIFT and index in DRIFT_BANK_GATES:
+		drift.bank_sector()
+
+
 func _on_trial_finished() -> void:
+	if event_id == Events.DRIFT:
+		var qualified := drift.score >= Events.DRIFT_GOAL
+		drift_result = "Qualified" if qualified else "Target missed"
+		_record_event(Events.DRIFT, Events.Outcome.FINISHED if qualified else Events.Outcome.TARGET_MISSED, drift.score)
+		return
 	if not is_duel:
 		super._on_trial_finished()
 		_record_event(course_id, Events.Outcome.FINISHED)
@@ -254,12 +310,12 @@ func _on_trial_finished() -> void:
 	_record_event(event_id, outcome)
 
 
-func _record_event(id: String, outcome: Events.Outcome) -> void:
+func _record_event(id: String, outcome: Events.Outcome, points: int = 0) -> void:
 	if profile_path.is_empty():
 		return
 	var previous_cash := profile.cash
 	var breakwater_was_open := profile.is_event_unlocked(Events.BREAKWATER)
-	if profile.record_event(id, outcome, session.elapsed) != GarageProfile.Result.OK:
+	if profile.record_event(id, outcome, session.elapsed, points) != GarageProfile.Result.OK:
 		_reward_notice = "Career result could not be saved"
 	elif profile.cash > previous_cash:
 		_reward_notice = "+$%d" % (profile.cash - previous_cash)
@@ -268,7 +324,7 @@ func _record_event(id: String, outcome: Events.Outcome) -> void:
 		elif id == Events.YARD_QUALIFIER:
 			_reward_notice += "  ·  Dockside Cup unlocked"
 		elif id == Events.DOCKSIDE_CUP:
-			_reward_notice += "  ·  Dockside chapter complete"
+			_reward_notice += "  ·  Neon Drift unlocked"
 		elif not breakwater_was_open and profile.is_event_unlocked(Events.BREAKWATER):
 			_reward_notice += "  ·  Breakwater Run unlocked"
 
@@ -311,6 +367,7 @@ func _update_mode_ui() -> void:
 	_garage_beacon.visible = not in_event
 	_breakwater_beacon.visible = not in_event and profile.is_event_unlocked(Events.BREAKWATER)
 	_yard_beacon.visible = not in_event and profile.is_event_unlocked(Events.YARD_QUALIFIER)
+	_drift_beacon.visible = not in_event and profile.is_event_unlocked(Events.DRIFT)
 	_route_map.visible = in_event
 	_route_map.update_rival(Vector3.ZERO, false)
 	for course: Node3D in _courses.values():
@@ -333,6 +390,8 @@ func _update_trial_display() -> void:
 			_best.text = lap_info + "\n" + _best.text
 		elif course_id == Events.BREAKWATER:
 			_best.text = "Breakwater Run\n" + _best.text
+		if event_id == Events.DRIFT:
+			_update_drift_display()
 		if not _reward_notice.is_empty():
 			_best.text += "\n" + _reward_notice
 		return
@@ -340,13 +399,17 @@ func _update_trial_display() -> void:
 	_indicator.hide()
 	var breakwater_open := profile.is_event_unlocked(Events.BREAKWATER)
 	var yard_open := profile.is_event_unlocked(Events.YARD_QUALIFIER)
+	var drift_open := profile.is_event_unlocked(Events.DRIFT)
 	_breakwater_beacon.visible = breakwater_open
 	_yard_beacon.visible = yard_open
+	_drift_beacon.visible = drift_open
 	var markers := {_event_beacon.global_position: Color("#64f1d9")}
 	if breakwater_open:
 		markers[_breakwater_beacon.global_position] = Color("#bd9cff")
 	if yard_open:
 		markers[_yard_beacon.global_position] = Color("#f8d981")
+	if drift_open:
+		markers[_drift_beacon.global_position] = Color("#f68dc7")
 	_harbor_map.update_markers(car.global_transform, _garage_beacon.global_position, markers)
 	var garage_distance := get_garage_distance()
 	var at_speed := car.linear_velocity.length() > JOIN_SPEED
@@ -358,6 +421,16 @@ func _update_trial_display() -> void:
 			"D-pad right  Enter" if uses_gamepad else "B  Enter garage"
 		)
 		_best.text = "%s  ·  Harbor Sprint %d m" % [balance, roundi(get_event_distance())]
+		return
+	if get_drift_distance() <= JOIN_RADIUS:
+		_status.text = "Neon Drift"
+		if not drift_open:
+			_timer.text = "Win Dockside Cup"
+		elif at_speed:
+			_timer.text = "Slow down to join"
+		else:
+			_timer.text = "Y  Start drift" if uses_gamepad else "T  Start drift"
+		_best.text = balance
 		return
 	if get_yard_distance() <= JOIN_RADIUS:
 		_status.text = "Yard Circuit"
@@ -390,6 +463,26 @@ func _update_trial_display() -> void:
 	else:
 		_timer.text = "Y  Time trial   X  Duel" if uses_gamepad else "T  Time trial   G  Duel"
 	_best.text = "Garage %d m  ·  %s" % [roundi(garage_distance), balance]
+
+
+func _update_drift_display() -> void:
+	_best.text = "Neon Drift  ·  %d / %d pts\nBest  %d pts" % [
+		drift.score, Events.DRIFT_GOAL, profile.best_drift_score(car.vehicle_id),
+	]
+	if session.state == RaceSession.State.RUNNING:
+		var index := session.next_gate_index
+		if index != 0 and index in DRIFT_BANK_GATES:
+			_gate_name.text = "BANK DRIFT"
+			if _off_course_time == 0.0:
+				_status.text = "Bank gate %d of 3" % floori(float(index) / 2.0)
+		if drift.is_scoring:
+			_best.text += "\n%.0f° slip  ·  +%d unbanked" % [drift.slip_degrees, floori(drift.pending)]
+		elif drift.pending >= 1.0:
+			_best.text += "\n+%d unbanked  ·  Cross bank gate" % floori(drift.pending)
+		else:
+			_best.text += "\nSlide, then cross a bank gate"
+	elif session.state == RaceSession.State.FINISHED:
+		_status.text = drift_result
 
 
 func _update_duel_display() -> void:

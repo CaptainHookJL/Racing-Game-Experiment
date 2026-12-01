@@ -100,6 +100,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	var previous_state := session.state
+	var previous_gate := session.next_gate_index
+	var previous_laps := session.completed_laps
 	session.step(delta, car.global_position)
 	if session.state == RaceSession.State.RUNNING:
 		if _outside_course_limits(car.global_position):
@@ -108,6 +110,9 @@ func _physics_process(delta: float) -> void:
 				session.invalidate("Course limits exceeded")
 		else:
 			_off_course_time = 0.0
+	if session.state in [RaceSession.State.RUNNING, RaceSession.State.FINISHED]:
+		if session.next_gate_index != previous_gate or session.completed_laps != previous_laps:
+			_on_checkpoint_crossed(previous_gate)
 	if session.state == RaceSession.State.FINISHED and previous_state != session.state:
 		_on_trial_finished()
 	if session.state != previous_state:
@@ -118,6 +123,10 @@ func _physics_process(delta: float) -> void:
 func _outside_course_limits(position: Vector3) -> bool:
 	var course_limit: float = route.gate_width * 0.5 + COURSE_EDGE_MARGIN
 	return route.get_distance_from_course(position) > course_limit
+
+
+func _on_checkpoint_crossed(_index: int) -> void:
+	pass
 
 
 func _on_trial_finished() -> void:

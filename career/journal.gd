@@ -93,14 +93,17 @@ func open(profile: Profile) -> void:
 		var car := Vehicles.get_vehicle(run["vehicle"])
 		var outcome: int = run["outcome"]
 		var outcome_color := ACCENT
-		if outcome == Events.Outcome.LOST:
+		if outcome in [Events.Outcome.LOST, Events.Outcome.TARGET_MISSED]:
 			outcome_color = LOST
 		elif outcome == Events.Outcome.TIED:
 			outcome_color = AMBER
-		recent.append("[b]%s[/b]  ·  [color=%s]%s[/color]\n[color=%s]%s  ·  %.3f s[/color]" % [
+		var result := "[b]%s[/b]  ·  [color=%s]%s[/color]\n[color=%s]%s  ·  %.3f s[/color]" % [
 			Events.NAMES[run["event"]], outcome_color, Events.outcome_name(outcome),
 			MUTED, car["name"], float(run["time_ms"]) / 1000.0,
-		])
+		]
+		if run["event"] == Events.DRIFT:
+			result += "  ·  %d pts" % int(run.get("points", 0))
+		recent.append(result)
 	var history := "\n\n".join(recent) if not recent.is_empty() else (
 		"Complete an event to add it to your history."
 	)

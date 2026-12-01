@@ -26,6 +26,7 @@
 | EVENT-04 | Point-to-point Harbor Sprint entered from free roam, with countdown, ordered gates, course guidance, result and return to free roam | TESTED |
 | EVENT-05 | Head-to-head Harbor Duel lifecycle, shared countdown, real opponent gate crossing and results | TESTED |
 | EVENT-06 | Two-lap timed Yard Qualifier and head-to-head Dockside Cup with lap counts, splits, results and retries | TESTED |
+| EVENT-07 | Neon Drift with physical slip scoring, ordered sector banking, a qualification target and per-car bests | TESTED |
 | EVENT-02 | At least 40 distinct routes with rules, rewards and tested checkpoints | NOT STARTED |
 | AI-01 | Racing lines, corner braking, overtakes, avoidance, recovery, alternate routes, traffic response, nitrous and difficulty | IN PROGRESS |
 | AI-02 | Civilian lanes, junctions and collision avoidance | IN PROGRESS |
@@ -36,6 +37,7 @@
 | CAREER-02 | Balanced eight-hour career, championships, finale and post-career free roam | NOT STARTED |
 | ART-01 | Original licensed assets, materials, lighting, reflections, fog and road detail | IN PROGRESS |
 | ART-02 | Smoke, tyre marks, nitrous, motion blur, shake and quality controls | NOT STARTED |
+| ART-03 | Player rear-tyre smoke driven by loaded contact slip | TESTED |
 | AUDIO-01 | RPM, throttle and load-responsive engines, turbo, shifts, tyres, crashes, nitrous, ambience, traffic, menu and countdown audio | NOT STARTED |
 | AUDIO-02 | Licensed music and independent music, engine, effects and master levels | NOT STARTED |
 | UI-01 | Menus, selection, garage, dealer, map, GPS, minimap, HUD, results, pause and loading | IN PROGRESS |

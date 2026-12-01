@@ -100,8 +100,12 @@ func event_history() -> Array:
 	return _data["event_history"].duplicate(true)
 
 
-func record_event(event_id: String, outcome: Events.Outcome, seconds: float) -> Result:
-	if not Events.valid_outcome(event_id, outcome):
+func best_drift_score(vehicle_id: String) -> int:
+	return int(_data["drift_bests"].get(vehicle_id, 0))
+
+
+func record_event(event_id: String, outcome: Events.Outcome, seconds: float, points: int = 0) -> Result:
+	if not Events.valid_outcome(event_id, outcome, points):
 		return Result.INVALID_RESULT
 	if not is_finite(seconds) or seconds < 0.001 or seconds > MAX_RESULT_MS / 1000.0:
 		return Result.INVALID_RESULT
@@ -112,10 +116,15 @@ func record_event(event_id: String, outcome: Events.Outcome, seconds: float) -> 
 	var history: Array = candidate["event_history"]
 	if history.size() == HISTORY_LIMIT:
 		history.pop_front()
-	history.append({
+	var vehicle: String = before["active_vehicle"]
+	var entry := {
 		"event": event_id, "outcome": outcome, "time_ms": roundi(seconds * 1000.0),
-		"vehicle": before["active_vehicle"],
-	})
+		"vehicle": vehicle,
+	}
+	if event_id == Events.DRIFT:
+		entry["points"] = points
+		candidate["drift_bests"][vehicle] = maxi(best_drift_score(vehicle), points)
+	history.append(entry)
 	if Events.earns_reward(outcome) and not candidate["rewarded"].has(event_id):
 		_credit_reward(candidate, event_id)
 	return _commit(before, candidate)
@@ -211,6 +220,8 @@ func remove_part(slot: String) -> Result:
 
 
 func award_once(event_id: String) -> Result:
+	if event_id == Events.DRIFT:
+		return Result.INVALID_RESULT
 	if not EVENT_REWARDS.has(event_id):
 		return Result.INVALID_EVENT
 	var before := _data
@@ -381,6 +392,10 @@ static func _normalize(data: Dictionary, version: int) -> Dictionary:
 	if not _has_valid_history(history, rewarded):
 		return {}
 	normalized["event_history"] = history
+	var drift_bests: Variant = data.get("drift_bests", {})
+	if not _has_valid_drift_bests(drift_bests, rewarded):
+		return {}
+	normalized["drift_bests"] = drift_bests
 	if version == LEGACY_VERSION:
 		if not _has_valid_inventory(data):
 			return {}
@@ -439,13 +454,26 @@ static func _has_valid_history(history: Variant, rewarded: Array) -> bool:
 		var vehicle_id: Variant = entry.get("vehicle")
 		var outcome := _read_integer(entry.get("outcome"))
 		var millis := _read_integer(entry.get("time_ms"))
-		if not event_id is String or not Events.valid_outcome(event_id, outcome):
+		var points := _read_integer(entry.get("points", 0))
+		if not event_id is String or not Events.valid_outcome(event_id, outcome, points):
 			return false
 		if not vehicle_id is String or not VehicleCatalog.IDS.has(vehicle_id):
 			return false
 		if millis <= 0 or millis > MAX_RESULT_MS or not Events.is_unlocked(event_id, rewarded):
 			return false
 		if Events.earns_reward(outcome) and not rewarded.has(event_id):
+			return false
+	return true
+
+
+static func _has_valid_drift_bests(values: Variant, rewarded: Array) -> bool:
+	if not values is Dictionary:
+		return false
+	if not values.is_empty() and not Events.is_unlocked(Events.DRIFT, rewarded):
+		return false
+	for vehicle: Variant in values:
+		var points := _read_integer(values[vehicle])
+		if not vehicle is String or not VehicleCatalog.IDS.has(vehicle) or points < 0 or points > Events.MAX_DRIFT_SCORE:
 			return false
 	return true
 
@@ -480,6 +508,7 @@ static func _default_data() -> Dictionary:
 		"cash": STARTER_CASH,
 		"rewarded": [],
 		"event_history": [],
+		"drift_bests": {},
 		"active_vehicle": VehicleCatalog.STARTER_ID,
 		"vehicles": {VehicleCatalog.STARTER_ID: _empty_inventory()},
 	}
