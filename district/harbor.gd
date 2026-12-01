@@ -350,6 +350,45 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_tree().change_scene_to_file("res://proving_ground.tscn")
 
 
+func _on_mobile_back() -> void:
+	if garage_open:
+		close_garage()
+	elif career_open:
+		close_career()
+	elif in_event:
+		leave_trial()
+	else:
+		get_tree().quit()
+
+
+func _touch_actions() -> Dictionary:
+	if in_event:
+		return {&"trial_start": "Retry", &"trial_leave": "Free roam"}
+	var actions := {&"career_toggle": "Career", &"trial_leave": "Practice"}
+	if car.linear_velocity.length() > JOIN_SPEED:
+		return actions
+	if get_garage_distance() <= JOIN_RADIUS:
+		actions[&"garage_toggle"] = "Garage"
+	elif get_drift_distance() <= JOIN_RADIUS and profile.is_event_unlocked(Events.DRIFT):
+		actions[&"trial_start"] = "Start drift"
+	elif get_yard_distance() <= JOIN_RADIUS and profile.is_event_unlocked(Events.YARD_QUALIFIER):
+		actions[&"trial_start"] = "Qualifier"
+		if profile.is_event_unlocked(Events.DOCKSIDE_CUP):
+			actions[&"duel_start"] = "Cup"
+	elif get_breakwater_distance() <= JOIN_RADIUS and profile.is_event_unlocked(Events.BREAKWATER):
+		actions[&"trial_start"] = "Breakwater"
+	elif get_event_distance() <= JOIN_RADIUS:
+		actions[&"trial_start"] = "Sprint"
+		actions[&"duel_start"] = "Duel"
+	return actions
+
+
+func _control_prompt(touch: String, keyboard: String, gamepad: String) -> String:
+	if is_touch_active():
+		return touch
+	return keyboard if Input.get_connected_joypads().is_empty() else gamepad
+
+
 func _update_control_hints() -> void:
 	var uses_gamepad := not Input.get_connected_joypads().is_empty()
 	controls.text = GAMEPAD_CONTROLS if uses_gamepad else KEYBOARD_CONTROLS
@@ -373,7 +412,8 @@ func _update_mode_ui() -> void:
 	for course: Node3D in _courses.values():
 		course.set_guidance_visible(in_event and route == course)
 	_harbor_map.visible = not in_event
-	_map_panel.offset_top = -264.0 if in_event else -162.0
+	if not is_touch_active():
+		_map_panel.offset_top = -264.0 if in_event else -162.0
 	_update_control_hints()
 
 
@@ -413,13 +453,10 @@ func _update_trial_display() -> void:
 	_harbor_map.update_markers(car.global_transform, _garage_beacon.global_position, markers)
 	var garage_distance := get_garage_distance()
 	var at_speed := car.linear_velocity.length() > JOIN_SPEED
-	var uses_gamepad := not Input.get_connected_joypads().is_empty()
 	var balance := "$%d" % profile.cash if profile_load_error == OK else "Save unavailable"
 	if garage_distance <= JOIN_RADIUS:
 		_status.text = "Dockside Customs"
-		_timer.text = "Slow down to enter" if at_speed else (
-			"D-pad right  Enter" if uses_gamepad else "B  Enter garage"
-		)
+		_timer.text = "Slow down to enter" if at_speed else _control_prompt("Tap Garage", "B  Enter garage", "D-pad right  Enter")
 		_best.text = "%s  ·  Harbor Sprint %d m" % [balance, roundi(get_event_distance())]
 		return
 	if get_drift_distance() <= JOIN_RADIUS:
@@ -429,7 +466,7 @@ func _update_trial_display() -> void:
 		elif at_speed:
 			_timer.text = "Slow down to join"
 		else:
-			_timer.text = "Y  Start drift" if uses_gamepad else "T  Start drift"
+			_timer.text = _control_prompt("Tap Start drift", "T  Start drift", "Y  Start drift")
 		_best.text = balance
 		return
 	if get_yard_distance() <= JOIN_RADIUS:
@@ -439,9 +476,9 @@ func _update_trial_display() -> void:
 		elif at_speed:
 			_timer.text = "Slow down to join"
 		elif profile.is_event_unlocked(Events.DOCKSIDE_CUP):
-			_timer.text = "Y  Qualifier   X  Cup" if uses_gamepad else "T  Qualifier   G  Cup"
+			_timer.text = _control_prompt("Tap Qualifier or Cup", "T  Qualifier   G  Cup", "Y  Qualifier   X  Cup")
 		else:
-			_timer.text = "Y  Start qualifier" if uses_gamepad else "T  Start qualifier"
+			_timer.text = _control_prompt("Tap Qualifier", "T  Start qualifier", "Y  Start qualifier")
 		_best.text = balance
 		return
 	if get_breakwater_distance() <= JOIN_RADIUS:
@@ -451,7 +488,7 @@ func _update_trial_display() -> void:
 		elif at_speed:
 			_timer.text = "Slow down to join"
 		else:
-			_timer.text = "Y  Start" if uses_gamepad else "T  Start"
+			_timer.text = _control_prompt("Tap Breakwater", "T  Start", "Y  Start")
 		_best.text = balance
 		return
 	_status.text = "Harbor Sprint"
@@ -461,7 +498,7 @@ func _update_trial_display() -> void:
 	elif at_speed:
 		_timer.text = "Slow down to join"
 	else:
-		_timer.text = "Y  Time trial   X  Duel" if uses_gamepad else "T  Time trial   G  Duel"
+		_timer.text = _control_prompt("Tap Sprint or Duel", "T  Time trial   G  Duel", "Y  Time trial   X  Duel")
 	_best.text = "Garage %d m  ·  %s" % [roundi(garage_distance), balance]
 
 

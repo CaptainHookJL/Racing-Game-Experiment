@@ -48,7 +48,8 @@
 | SAVE-04 | Migrate version 1 profiles and persist active vehicle and separate vehicle inventories | TESTED |
 | SAVE-05 | Bounded timed event history, backward-compatible profile loading and first rewards in the same transaction | TESTED |
 | WIN-01 | Native Windows export, remapping, window mode, resolution, graphics and FPS settings | NOT STARTED |
-| AND-01 | Native landscape Android export, adjustable touch, tilt, external controllers, scaling and suspend/resume | NOT STARTED |
+| AND-01 | Native landscape Android export, adjustable touch, tilt, external controllers, scaling and suspend/resume | IN PROGRESS |
+| AND-02 | Signed landscape Android test APK with multitouch driving and contextual race and garage controls | TESTED |
 | PERF-01 | Device-tested 60 FPS target, 30 FPS option and Android memory and thermal validation | NOT STARTED |
 | QA-01 | Cross-system tests for persistence, upgrade effects, AI routes, progression, reward exploits, collisions, menus and checkpoints | IN PROGRESS |
 | QA-02 | Long gameplay sessions and native platform testing without unresolved high-severity defects | NOT STARTED |

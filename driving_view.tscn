@@ -1,7 +1,8 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://proving_ground.gd" id="1"]
 [ext_resource type="PackedScene" path="res://vehicle/car.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://mobile/touch_controls.tscn" id="3"]
 
 [sub_resource type="StyleBoxFlat" id="hud_panel"]
 content_margin_left = 16.0
@@ -84,3 +85,5 @@ theme_override_styles/panel = SubResource("hud_panel")
 
 [node name="Controls" type="Label" parent="Overlay/ControlsPanel"]
 layout_mode = 2
+
+[node name="TouchControls" parent="Overlay" instance=ExtResource("3")]

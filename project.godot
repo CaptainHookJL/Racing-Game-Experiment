@@ -2,6 +2,8 @@ config_version=5
 
 [application]
 config/name="Afterlight Run"
+config/icon="res://mobile/icon.png"
+config/quit_on_go_back=false
 run/main_scene="res://district/harbor.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
@@ -126,6 +128,13 @@ career_toggle={
 ]
 }
 
+[input_devices]
+
+pointing/emulate_mouse_from_touch=true
+
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+limits/opengl/max_lights_per_object.android=4
+limits/opengl/max_renderable_lights.android=16
+textures/vram_compression/import_etc2_astc=true

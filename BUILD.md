@@ -17,7 +17,8 @@ godot --headless --path . --fixed-fps 60 --script res://tests/garage_smoke.gd &&
 godot --headless --path . --fixed-fps 60 --script res://tests/roster_smoke.gd &&
 godot --headless --path . --fixed-fps 60 --script res://tests/career_smoke.gd &&
 godot --headless --path . --fixed-fps 60 --script res://tests/yard_smoke.gd &&
-godot --headless --path . --fixed-fps 60 --script res://tests/drift_smoke.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/drift_smoke.gd &&
+godot --headless --path . --fixed-fps 60 --script res://tests/mobile_smoke.gd -- --touch
 ```
 
 In a graphical session, run `godot --path .` to start in Harbor. Follow the teal marker on the map to the Harbor Sprint beacon, slow below 11 km/h within 10 m, and press T or controller Y for the solo sprint. Press G or controller X at the same beacon to race a rival. Use the route paint, next gate and minimap to complete the event. T or Y retries the current event. Escape or D-pad left returns to free roam during or after the event. From free roam, Escape or D-pad left opens the proving ground for handling practice. Press H or D-pad up there to return to Harbor.
@@ -67,8 +68,26 @@ blender --background --factory-startup --python vehicle/art/build_vesper_wheel.p
 blender --background --factory-startup --python vehicle/art/build_lantern.py
 ```
 
-## Windows and Android
+## Android
 
-Native debug and release export presets and platform testing are outstanding. The [official 4.7.2 release](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable) provides matching export templates and a SHA-512 manifest. Use a Windows Desktop x86-64 preset and run the exported build on Windows.
+The `Android` preset exports a signed, landscape test APK with package ID `com.afterlightrun.game`. The APK includes ARM64, ARMv7 and x86-64 native libraries. The manifest requires Android 7.0 or later.
 
-Android uses the matching templates, a Godot-supported JDK, and an Android SDK with platform-tools and build-tools. Godot 4.7.2 defaults to Android SDK 36. Configure `export/android/java_sdk_path` and `export/android/android_sdk_path` in Editor Settings. A custom Gradle build also needs the matching SDK, CMake and NDK. Keep release signing credentials outside the repository. Install and test the APK on an appropriate device or emulator. Record the validated preset, SDK versions, commands and results once these pipelines are exercised.
+1. Install matching Godot 4.7.2 export templates. The official release includes a SHA-512 manifest for verification.
+2. In Godot Editor Settings, set the Java SDK path to a JDK and the Android SDK path to a directory with platform-tools and build-tools. The verified build used Java 21 and Android Build Tools 36.0.0.
+3. Set a debug keystore in the editor, or supply `GODOT_ANDROID_KEYSTORE_DEBUG_PATH`, `GODOT_ANDROID_KEYSTORE_DEBUG_USER` and `GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD` for the export process. Keep the signing key outside the repository. Use the same key to replace an installed test build and keep its save.
+
+```sh
+mkdir -p builds
+godot --headless --path . --editor --import --quit &&
+godot --headless --path . --export-debug Android builds/Afterlight-Run.apk
+```
+
+Open the APK on an Android device to install. If prompted, allow installs from the app that opened the file. On-screen pedals, steering, handbrake, nitrous, transmission and reset controls appear on Android. Use the contextual buttons beside a beacon for races or the garage. Career and Practice are available in free roam. Android Back closes a menu or returns from an event. In free roam it exits the app.
+
+To exercise the same touch UI on desktop, launch `godot --path . -- --touch`. Production signing and Google Play release testing remain outstanding.
+
+[Godot 4.7.2 export templates](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable)
+
+## Windows
+
+Windows export and native verification remain outstanding. Use matching export templates and a Windows Desktop x86-64 preset. Run the exported build on Windows.

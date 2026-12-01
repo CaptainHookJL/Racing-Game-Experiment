@@ -2,6 +2,7 @@ extends Node3D
 
 const Car = preload("res://vehicle/car.gd")
 const GarageProfile = preload("res://garage/profile.gd")
+const TouchControls = preload("res://mobile/touch_controls.gd")
 const FRONT_DRIVE = preload("res://vehicle/presets/front_drive.tres")
 const ALL_WHEEL_DRIVE = preload("res://vehicle/presets/all_wheel_drive.tres")
 const KEYBOARD_CONTROLS := (
@@ -25,6 +26,9 @@ var profile_load_error: Error = OK
 @onready var tachometer: ProgressBar = $Overlay/Readout/Gauges/Tachometer
 @onready var nitrous: Label = $Overlay/Readout/Gauges/Nitrous
 @onready var controls: Label = $Overlay/ControlsPanel/Controls
+@onready var touch_controls: TouchControls = $Overlay/TouchControls
+@onready var _touch_status: Control = $Overlay.get_node_or_null("TrialPanel")
+@onready var _touch_map: Control = $Overlay.get_node_or_null("MapPanel")
 
 var _camera_heading := Vector3.BACK
 var _snap_camera := true
@@ -48,6 +52,7 @@ func _ready() -> void:
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	car.recovered.connect(_on_vehicle_recovered)
 	_update_control_hints()
+	controls.get_parent().visible = not is_touch_active()
 
 
 func apply_garage_loadout() -> void:
@@ -97,6 +102,50 @@ func _process(delta: float) -> void:
 	tachometer.max_value = powertrain.spec.redline_rpm
 	tachometer.value = powertrain.engine_rpm
 	nitrous.text = "Nitrous  %d%%" % roundi(powertrain.nitrous_charge * 100.0)
+	if is_touch_active():
+		touch_controls.present_context(_touch_actions(), powertrain.automatic, car.drive_enabled)
+		_reposition_touch_map()
+
+
+func is_touch_active() -> bool:
+	return touch_controls.is_enabled()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
+		_on_mobile_back()
+
+
+func _on_mobile_back() -> void:
+	var destination := "res://district/harbor.tscn"
+	if has_method("start_trial"):
+		destination = "res://proving_ground.tscn"
+	get_tree().change_scene_to_file(destination)
+
+
+func _touch_actions() -> Dictionary:
+	if has_method("start_trial"):
+		return {&"trial_start": "Start / retry", &"trial_leave": "Practice"}
+	return {&"trial_start": "Time trial", &"district_enter": "Harbor"}
+
+
+func _reposition_touch_map() -> void:
+	if _touch_map == null:
+		return
+	var top := _touch_status.get_rect().end.y + 12.0
+	var height := _touch_map.get_combined_minimum_size().y
+	var bottom := top + height
+	if _touch_map.anchor_top != 0.0:
+		_touch_map.anchor_top = 0.0
+		_touch_map.anchor_bottom = 0.0
+	if not is_equal_approx(_touch_map.offset_top, top) or not is_equal_approx(_touch_map.offset_bottom, bottom):
+		_touch_map.offset_top = top
+		_touch_map.offset_bottom = bottom
+	var boost_bounds := touch_controls.get_button_rect(&"drive_nitrous")
+	if boost_bounds.has_area() and height > 0.0:
+		var map_scale := clampf((boost_bounds.position.y - top - 12.0) / height, 0.25, 1.0)
+		_touch_map.pivot_offset = Vector2(_touch_map.size.x, 0.0)
+		_touch_map.scale = Vector2.ONE * map_scale
 
 
 func _gear_label(gear: int) -> String:

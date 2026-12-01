@@ -5,4 +5,4 @@
 3. Build adjacent districts and connect them with shortcuts, highways and unlocks. Expand the event roster and modes.
 4. Expand rival and traffic behaviour with more routes, difficulty levels, overtaking and recovery after severe collisions. Verify events in mixed traffic.
 5. Continue interactive handling tuning, terrain surfaces and adjustment data. Finish graphics, audio, platform-specific input and optimisation.
-6. Build and test the Windows executable and Android APK. Run release QA and assemble the compliance report.
+6. Build and test the Windows executable. Extend Android testing across physical devices, performance budgets and release signing. Run release QA and assemble the compliance report.

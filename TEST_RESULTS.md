@@ -110,3 +110,11 @@ Godot 4.7.2 on Linux passed 179 default checks, including 19 Drift checks. The b
 | Three handbrake entries | 31.140 s | 142 | Qualified |
 
 The qualifying run banked 46, 49 and 47 points and preserved a 0.75 m maximum centerline deviation. Its $1,250 reward and best score reloaded, and no timed record was created. A separate barrier contact removed 45.7 pending points before a bank gate and left the saved profile unchanged after exit. Linux OpenGL Compatibility rendered the live slip HUD and rear tyre smoke on a physical slide. Native platform performance and touch input remain open.
+
+### Android test build and touch controls
+
+Godot 4.7.2 on Linux passed 194 checks, including 15 touch checks. The touch suite dispatched screen events to drive with two fingers, slide between steering buttons, use the pedals and nitrous, shift manually, and reset. It also checked that held inputs release on suspension and scene changes, and that the Harbor buttons reach Sprint, Career and Garage. An Android Back notification closed the active menu and returned from a race to free roam. OpenGL Compatibility rendered the regular and compact touch layouts at 1280 × 720 and 928 × 522.
+
+Android Build Tools 36.0.0 verified the APK's v2 and v3 signatures and 16 KiB native library alignment. The archive passed its integrity check. Its manifest declares a landscape launcher activity and Android 7.0 as the minimum version. The package includes ARM64, ARMv7 and x86-64 native libraries.
+
+An x86-64 Android 9 emulator installed the signed APK and started its launcher activity. The APK's SHA-256 inside the emulator matched the delivered file. ANGLE OpenGL ES 3.1 rendered Harbor, the minimap and the touch controls. The emulator's SwiftShader OpenGL ES 3.0 driver reported fragment shader uniform errors and showed a dark viewport. Native touch interaction and physical-device performance remain unverified.
