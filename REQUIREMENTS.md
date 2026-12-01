@@ -47,7 +47,7 @@
 | SAVE-03 | Versioned garage inventory, balance and first-event rewards with backup recovery and rollback | TESTED |
 | SAVE-04 | Migrate version 1 profiles and persist active vehicle and separate vehicle inventories | TESTED |
 | SAVE-05 | Bounded timed event history, backward-compatible profile loading and first rewards in the same transaction | TESTED |
-| WIN-01 | Native Windows export, remapping, window mode, resolution, graphics and FPS settings | NOT STARTED |
+| WIN-01 | Native Windows export, remapping, window mode, resolution, graphics and FPS settings | IN PROGRESS |
 | AND-01 | Native landscape Android export, adjustable touch, tilt, external controllers, scaling and suspend/resume | IN PROGRESS |
 | AND-02 | Signed landscape Android test APK with multitouch driving and contextual race and garage controls | TESTED |
 | PERF-01 | Device-tested 60 FPS target, 30 FPS option and Android memory and thermal validation | NOT STARTED |

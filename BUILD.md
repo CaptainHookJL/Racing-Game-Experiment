@@ -90,4 +90,14 @@ To exercise the same touch UI on desktop, launch `godot --path . -- --touch`. Pr
 
 ## Windows
 
-Windows export and native verification remain outstanding. Use matching export templates and a Windows Desktop x86-64 preset. Run the exported build on Windows.
+The `Windows Desktop` preset produces a portable x64 test build for Windows 10 and 11. It embeds the game data in `Afterlight-Run.exe`. Extract the download and double-click the executable.
+
+Install the matching Godot 4.7.2 export templates, then build from the checkout.
+
+```sh
+mkdir -p builds
+godot --headless --path . --editor --import --quit &&
+godot --headless --path . --export-release "Windows Desktop" builds/Afterlight-Run.exe
+```
+
+The download includes the Godot license and third-party notices in `licenses/`. The executable is unsigned.

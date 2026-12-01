@@ -4,6 +4,6 @@ The project is unfinished. Afterlight Run opens in Harbor, a nighttime freight d
 
 Dockside Customs offers the Vesper Coupe and Lantern Hatchback. A valid solo Sprint finish unlocks the Lantern for purchase. The cars have distinct bodies, masses and drivetrains. Active selection, wallet and separate part inventories persist between sessions. The garage previews and applies paint and neon underglow, plus engine, tyre and brake upgrades. Both cars retain separate solo records.
 
-More districts, cars, racing modes, body parts, resale, later career chapters, and audio remain outstanding. A signed Android test APK and multitouch controls are available. Production Android release checks and the Windows build remain outstanding.
+More districts, cars, racing modes, body parts, resale, later career chapters, and audio remain outstanding. A signed Android test APK with multitouch controls and a portable Windows x64 test build are available. Native hardware testing and production release checks remain outstanding.
 
 Resume in the existing checkout. Run the checks in BUILD.md and use TASKS.md to continue. Track release requirements in REQUIREMENTS.md.

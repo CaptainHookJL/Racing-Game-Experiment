@@ -118,3 +118,9 @@ Godot 4.7.2 on Linux passed 194 checks, including 15 touch checks. The touch sui
 Android Build Tools 36.0.0 verified the APK's v2 and v3 signatures and 16 KiB native library alignment. The archive passed its integrity check. Its manifest declares a landscape launcher activity and Android 7.0 as the minimum version. The package includes ARM64, ARMv7 and x86-64 native libraries.
 
 An x86-64 Android 9 emulator installed the signed APK and started its launcher activity. The APK's SHA-256 inside the emulator matched the delivered file. ANGLE OpenGL ES 3.1 rendered Harbor, the minimap and the touch controls. The emulator's SwiftShader OpenGL ES 3.0 driver reported fragment shader uniform errors and showed a dark viewport. Native touch interaction and physical-device performance remain unverified.
+
+### Windows x64 test build
+
+Godot 4.7.2 exported a Windows x64 GUI executable with the game data embedded. The executable contains the Afterlight Run product name and version metadata. A separate Linux Godot process started Harbor using the embedded data from the executable in a clean working directory. The ZIP passed its integrity check, and the executable inside matched the standalone file byte for byte.
+
+Wine 10.0 ran the standalone executable from a folder containing only the EXE. Harbor rendered, the keyboard hints were legible, holding Up accelerated the car to 31 km/h, and J opened the career journal. Linux also passed all 8 keyboard and HUD checks and all 15 touch checks. Native Windows and audio verification remain open.

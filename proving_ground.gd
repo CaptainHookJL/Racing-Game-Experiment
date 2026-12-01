@@ -6,7 +6,7 @@ const TouchControls = preload("res://mobile/touch_controls.gd")
 const FRONT_DRIVE = preload("res://vehicle/presets/front_drive.tres")
 const ALL_WHEEL_DRIVE = preload("res://vehicle/presets/all_wheel_drive.tres")
 const KEYBOARD_CONTROLS := (
-	"↑ Throttle   ↓ Brake / auto reverse   ← → Steer   Space Handbrake   F Nitrous\n"
+	"Up Throttle   Down Brake / auto reverse   Left / Right Steer   Space Handbrake   F Nitrous\n"
 	+ "Q / E Manual shifts   M Transmission mode   R Reset"
 )
 const GAMEPAD_CONTROLS := (
