@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://time_trial/trial_view.tscn" id="1"]
+[ext_resource type="Script" path="res://district/southbank.gd" id="2"]
+[ext_resource type="Script" path="res://district/southbank_sprint.gd" id="3"]
+[ext_resource type="Script" path="res://district/southbank_scenery.gd" id="4"]
+
+[node name="Southbank" instance=ExtResource("1")]
+script = ExtResource("2")
+course_id = "southbank_sprint_v1"
+time_limit_seconds = 95.0
+
+[node name="Course" type="Node3D" parent="." index="4"]
+script = ExtResource("3")
+
+[node name="SouthbankScenery" type="Node3D" parent="." index="5"]
+script = ExtResource("4")
+
+[node name="SouthbankNight" type="WorldEnvironment" parent="." index="6"]
+
+[node name="Moon" type="DirectionalLight3D" parent="." index="7"]
+rotation_degrees = Vector3(-38, -82, 0)
+light_color = Color(0.62, 0.76, 1, 1)
+light_energy = 0.72
+shadow_enabled = true
